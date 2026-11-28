@@ -1,0 +1,215 @@
+/* Login page styles.
+   The palette mirrors css/style.css and is kept in sync by hand for now. */
+:root {
+    --black: #0A0908;
+    --jet-black: #22333B;
+    --white-smoke: #F2F4F3;
+    --dusty-taupe: #A9927D;
+    --stone-brown: #5E503F;
+    --surface-dark: #121517;
+    --text-muted: #B6B2AC;
+    --danger: #E5675D;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: var(--black);
+    background-image: radial-gradient(circle at 50% -10%, var(--jet-black) 0%, var(--black) 62%);
+    background-repeat: no-repeat;
+    color: var(--white-smoke);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.login-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding:
+        max(24px, env(safe-area-inset-top))
+        16px
+        max(24px, env(safe-area-inset-bottom));
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--surface-dark);
+    border: 1px solid rgba(94, 80, 63, 0.35);
+    border-radius: 14px;
+    padding: 44px 40px 36px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    animation: cardRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.login-logo {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: var(--white-smoke);
+    color: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+}
+
+.login-card h1 {
+    font-size: clamp(1.6rem, 1.2rem + 2vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 28px;
+}
+
+/* ---------- Error banner ---------- */
+.login-alert {
+    background: rgba(229, 103, 93, 0.12);
+    border: 1px solid rgba(229, 103, 93, 0.5);
+    color: #F5B5AF;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    text-align: left;
+}
+
+/* ---------- Google button ---------- */
+.google-btn {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: var(--white-smoke);
+    color: var(--black);
+    border: none;
+    border-radius: 999px;
+    padding: 0 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.google-btn:hover:not(:disabled) {
+    background: var(--dusty-taupe);
+    transform: scale(1.02);
+}
+
+.google-btn:disabled {
+    opacity: 0.75;
+    cursor: progress;
+}
+
+.g-logo {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.btn-spinner {
+    display: none;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 2px solid rgba(10, 9, 8, 0.25);
+    border-top-color: var(--black);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.google-btn.is-loading .btn-spinner {
+    display: block;
+}
+
+.google-btn.is-loading .g-logo {
+    display: none;
+}
+
+/* ---------- Supporting text ---------- */
+.domain-note {
+    margin-top: 18px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.domain-note i {
+    margin-right: 4px;
+    color: var(--dusty-taupe);
+}
+
+.domain-note strong {
+    color: var(--dusty-taupe);
+    font-weight: 700;
+}
+
+.login-divider {
+    border: 0;
+    height: 1px;
+    background: rgba(242, 244, 243, 0.12);
+    margin: 28px 0 22px;
+}
+
+.login-help {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+.google-btn:focus-visible {
+    outline: 2px solid var(--dusty-taupe);
+    outline-offset: 3px;
+}
+
+/* ---------- Animations ---------- */
+@keyframes cardRise {
+    0% {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Responsive ---------- */
+/* On phones the card dissolves into the page, like Spotify's mobile login */
+@media (max-width: 480px) {
+    .login-card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        padding: 24px 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-card {
+        animation: none;
+    }
+
+    .btn-spinner {
+        animation-duration: 1.6s;
+    }
+}
