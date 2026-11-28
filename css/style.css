@@ -8,6 +8,7 @@
     --surface-card: #182227;
     --surface-hover: #22333B;
     --text-muted: #B6B2AC;
+    --card-size: 225px;
 }
 
 * {
@@ -21,6 +22,7 @@ body {
     background-color: var(--black);
     color: var(--white-smoke);
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -42,6 +44,7 @@ body {
     align-items: center;
     gap: 10px;
     flex: 1;
+    min-width: 0;
 }
 
 .brand-logo {
@@ -92,6 +95,7 @@ body {
     height: 46px;
     width: 100%;
     max-width: 420px;
+    min-width: 0;
     transition: border-color 0.25s, background 0.25s;
 }
 
@@ -113,6 +117,7 @@ body {
     font-size: 0.92rem;
     padding: 0 12px;
     width: 100%;
+    min-width: 0;
 }
 
 .search-container input::placeholder {
@@ -130,6 +135,7 @@ body {
     display: flex;
     align-items: center;
     gap: 14px;
+    flex-shrink: 0;
 }
 
 .top-extra-links {
@@ -234,6 +240,7 @@ body {
     gap: 8px;
     padding: 0 8px 8px;
     overflow: hidden;
+    min-height: 0;
 }
 
 .sidebar {
@@ -354,6 +361,7 @@ body {
 /* Main Content Area */
 .main-content {
     flex: 1;
+    min-width: 0;
     background: linear-gradient(180deg, var(--jet-black) 0%, var(--surface-dark) 42%);
     border-radius: 10px;
     padding: 26px 24px;
@@ -372,7 +380,7 @@ body {
 }
 
 .section-header h2 {
-    font-size: 1.65rem;
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.65rem);
     font-weight: 700;
     letter-spacing: -0.3px;
 }
@@ -473,9 +481,9 @@ body {
 
 /* Fixed card size so text length never resizes the image */
 .media-card {
-    flex: 0 0 225px;
-    min-width: 225px;
-    max-width: 225px;
+    flex: 0 0 var(--card-size);
+    min-width: var(--card-size);
+    max-width: var(--card-size);
     overflow: hidden;
     background: var(--surface-card);
     padding: 16px;
@@ -591,11 +599,17 @@ body {
     align-items: center;
     gap: 14px;
     width: 28%;
+    min-width: 0;
+}
+
+.now-playing-info > div:not(.mini-cover) {
+    min-width: 0;
 }
 
 .mini-cover {
     width: 50px;
     height: 50px;
+    flex-shrink: 0;
     border-radius: 6px;
     background: var(--jet-black);
     display: flex;
@@ -614,11 +628,17 @@ body {
 .now-playing-info h4 {
     font-size: 0.9rem;
     font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .now-playing-info p {
     font-size: 0.78rem;
     color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .player-controls {
@@ -719,8 +739,7 @@ body {
     backdrop-filter: blur(5px);
     z-index: 5000;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    overflow-y: auto;
     padding: 20px;
 }
 
@@ -735,6 +754,7 @@ body {
     width: 100%;
     max-width: 780px;
     padding: 26px;
+    margin: auto;
     position: relative;
     animation: popIn 0.25s ease;
 }
@@ -756,6 +776,7 @@ body {
     font-size: 1.35rem;
     font-weight: 600;
     margin-bottom: 4px;
+    padding-right: 44px;
 }
 
 .embed-header p {
@@ -853,6 +874,17 @@ body {
     }
 }
 
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
 .topbar {
     animation: topbarSlideDown 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -867,4 +899,313 @@ body {
 
 .player-bar {
     animation: playerSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+/* =========================================================
+   Responsive
+   Breakpoints are ordered from large to small, so each
+   block only needs to override what changes.
+   ========================================================= */
+
+/* ---------- Small laptops ---------- */
+@media (max-width: 1100px) {
+    .top-extra-links,
+    .top-divider {
+        display: none;
+    }
+}
+
+/* ---------- Tablets ---------- */
+@media (max-width: 900px) {
+    :root {
+        --card-size: 190px;
+    }
+
+    .install-btn {
+        display: none;
+    }
+
+    .sidebar {
+        width: 220px;
+    }
+
+    .main-content {
+        padding: 22px 18px;
+    }
+
+    .player-bar {
+        padding: 0 14px;
+    }
+
+    .now-playing-info {
+        width: 32%;
+    }
+
+    .player-extra {
+        width: 24%;
+    }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 720px) {
+    :root {
+        --card-size: 150px;
+    }
+
+    /* Top bar: logo, home and account on row 1, search on row 2 */
+    .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .topbar-left {
+        display: contents;
+    }
+
+    .brand-logo {
+        order: 1;
+    }
+
+    .home-btn {
+        order: 2;
+    }
+
+    .topbar-right {
+        order: 3;
+        margin-left: auto;
+        gap: 8px;
+    }
+
+    .search-container {
+        order: 4;
+        flex: 1 1 100%;
+        max-width: none;
+        height: 42px;
+    }
+
+    .auth-area {
+        margin-left: 0;
+        gap: 10px;
+    }
+
+    .login-pill {
+        padding: 9px 20px;
+    }
+
+    .user-chip span {
+        max-width: 110px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Sidebar becomes a slim strip of saved episodes (only when something is saved) */
+    .app-layout {
+        flex-direction: column;
+        gap: 6px;
+        padding: 0 6px 6px;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 10px 12px;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .sidebar:not(:has(.saved-item)) {
+        display: none;
+    }
+
+    .sidebar-card,
+    .sidebar-footer {
+        display: none;
+    }
+
+    .saved-list {
+        flex: none;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+    }
+
+    .saved-list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .saved-item {
+        flex: 0 0 auto;
+        max-width: 70vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Content */
+    .main-content {
+        padding: 18px 14px;
+        min-height: 0;
+    }
+
+    .content-section {
+        margin-bottom: 26px;
+    }
+
+    .cards-track {
+        gap: 12px;
+        scroll-snap-type: x proximity;
+    }
+
+    .media-card {
+        padding: 12px;
+        scroll-snap-align: start;
+    }
+
+    .cover-wrapper {
+        margin-bottom: 10px;
+    }
+
+    .card-title {
+        font-size: 0.95rem;
+    }
+
+    .card-subtitle {
+        font-size: 0.8rem;
+    }
+
+    .hover-play-btn {
+        width: 40px;
+        height: 40px;
+        bottom: 8px;
+        right: 8px;
+    }
+
+    /* Player bar: info + controls on top, progress underneath */
+    .player-bar {
+        height: auto;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "info controls"
+            "progress progress";
+        align-items: center;
+        gap: 6px 12px;
+        padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .now-playing-info {
+        grid-area: info;
+        width: auto;
+        gap: 10px;
+    }
+
+    .mini-cover {
+        width: 42px;
+        height: 42px;
+    }
+
+    .player-controls {
+        display: contents;
+    }
+
+    .control-buttons {
+        grid-area: controls;
+        gap: 6px;
+    }
+
+    .control-buttons button {
+        padding: 8px;
+    }
+
+    .progress-wrap {
+        grid-area: progress;
+        max-width: none;
+    }
+
+    .player-extra {
+        display: none;
+    }
+
+    /* Modal */
+    .modal-overlay {
+        padding: 12px;
+    }
+
+    .modal-box {
+        padding: 18px 14px;
+        border-radius: 12px;
+    }
+
+    .close-modal {
+        top: 12px;
+        right: 12px;
+    }
+
+    .embed-header h2 {
+        font-size: 1.1rem;
+    }
+
+    .embed-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pill-btn-taupe {
+        text-align: center;
+    }
+}
+
+/* ---------- Short landscape screens (phones turned sideways) ---------- */
+@media (max-height: 500px) and (min-width: 721px) {
+    .topbar {
+        height: 54px;
+    }
+
+    .player-bar {
+        height: 64px;
+    }
+
+    .mini-cover {
+        width: 42px;
+        height: 42px;
+    }
+}
+
+/* ---------- Touch devices (no hover) ---------- */
+@media (hover: none) {
+    .hover-play-btn {
+        opacity: 1;
+        transform: none;
+    }
+
+    .media-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .carousel-arrow {
+        display: none;
+    }
+
+    .carousel-wrapper::after {
+        width: 40px;
+    }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    .topbar,
+    .sidebar,
+    .main-content,
+    .player-bar,
+    .modal-box {
+        animation: none;
+    }
+
+    .cards-track {
+        scroll-behavior: auto;
+    }
 }
