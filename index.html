@@ -1,9 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="auth-pending">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Justify</title>
+    <!-- Hide the app until sign-in is confirmed (see js/script.js) -->
+    <style>
+        html.auth-pending body {
+            visibility: hidden;
+        }
+    </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -44,9 +50,8 @@
                 <i class="fa-regular fa-circle-down"></i> Install App
             </button>
 
-            <div id="auth-area" class="auth-area">
-                <a href="login/index.html" class="login-pill">Log in</a>
-            </div>
+            <!-- Filled in by js/script.js once the user is verified -->
+            <div id="auth-area" class="auth-area"></div>
         </div>
     </header>
 
@@ -175,6 +180,25 @@
         </div>
     </div>
 
-    <script src="js/script.js"></script>
+    <!-- Safety net: if sign-in never resolves (e.g. no connection), explain instead of showing a blank page -->
+    <script>
+        setTimeout(function () {
+            if (!document.documentElement.classList.contains("auth-pending")) return;
+
+            var box = document.createElement("div");
+            box.id = "auth-timeout";
+            box.style.cssText =
+                "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;" +
+                "justify-content:center;padding:24px;text-align:center;background:#0A0908;" +
+                "color:#F2F4F3;visibility:visible;font-family:system-ui,sans-serif;line-height:1.6;";
+            box.innerHTML =
+                "<p>We couldn't reach the sign-in service.<br />" +
+                "Check your connection, then " +
+                "<a href=\"\" style=\"color:#A9927D;font-weight:700;\">reload the page</a>.</p>";
+            document.body.appendChild(box);
+        }, 10000);
+    </script>
+
+    <script type="module" src="js/script.js"></script>
 </body>
 </html>

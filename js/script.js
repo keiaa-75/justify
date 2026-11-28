@@ -1,3 +1,5 @@
+import { isAllowedUser, signOutUser, watchAuth } from "./auth.js";
+
 // =========================================================
 // 1. Podcast Ep and Group Member Data
 // =========================================================
@@ -104,7 +106,7 @@ const membersData = [
 ];
 
 // =========================================================
-// 2. Initialization and Auth State Check
+// 2. State and DOM References
 // =========================================================
 let currentIndex = -1;
 let savedEpisodes = [];
@@ -117,34 +119,6 @@ const episodesPrevBtn = document.getElementById("episodes-prev");
 const membersPrevBtn = document.getElementById("members-prev");
 const searchInput = document.getElementById("search-input");
 const clearSearchBtn = document.getElementById("clear-search");
-
-window.addEventListener("DOMContentLoaded", () => {
-    const splash = document.getElementById("intro-splash");
-    setTimeout(() => {
-        splash.classList.add("fade-out");
-    }, 1600);
-
-    const savedUser = localStorage.getItem("justifyUser");
-    if (savedUser) {
-        const authArea = document.getElementById("auth-area");
-        authArea.innerHTML = `
-            <div class="user-chip">
-                <i class="fa-solid fa-user"></i>
-                <span>${savedUser}</span>
-            </div>
-            <button class="logout-btn" id="logout-btn">Log out</button>
-        `;
-        document.getElementById("logout-btn").addEventListener("click", () => {
-            localStorage.removeItem("justifyUser");
-            location.reload();
-        });
-    }
-
-    renderEpisodes(episodesData);
-    renderMembers(membersData);
-    syncArrowVisibility(episodesGrid, episodesPrevBtn);
-    syncArrowVisibility(membersGrid, membersPrevBtn);
-});
 
 function formatTime(totalSec) {
     const mins = Math.floor(totalSec / 60);
@@ -387,3 +361,74 @@ function renderSavedList() {
         listEl.appendChild(div);
     });
 }
+
+// =========================================================
+// 7. Auth Gate and Startup
+// =========================================================
+let appStarted = false;
+
+function initApp() {
+    renderEpisodes(episodesData);
+    renderMembers(membersData);
+    syncArrowVisibility(episodesGrid, episodesPrevBtn);
+    syncArrowVisibility(membersGrid, membersPrevBtn);
+}
+
+function renderUserChip(user) {
+    const authArea = document.getElementById("auth-area");
+    authArea.innerHTML = "";
+
+    const chip = document.createElement("div");
+    chip.className = "user-chip";
+    chip.title = user.email;
+
+    const icon = document.createElement("i");
+    icon.className = "fa-solid fa-user";
+
+    // textContent (not innerHTML) so a display name can never inject markup
+    const name = document.createElement("span");
+    name.textContent = user.displayName || user.email;
+
+    chip.append(icon, name);
+
+    const logoutBtn = document.createElement("button");
+    logoutBtn.type = "button";
+    logoutBtn.className = "logout-btn";
+    logoutBtn.textContent = "Log out";
+    logoutBtn.addEventListener("click", async () => {
+        logoutBtn.disabled = true;
+        try {
+            // The auth watcher below sends us to login.html once this completes.
+            await signOutUser();
+        } catch (error) {
+            console.error("Sign-out failed:", error);
+            logoutBtn.disabled = false;
+        }
+    });
+
+    authArea.append(chip, logoutBtn);
+}
+
+// Only a signed-in, verified @cvsu.edu.ph account may see the app.
+watchAuth(async (user) => {
+    if (!user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    if (!isAllowedUser(user)) {
+        // Signing out fires this watcher again with user = null, which redirects.
+        await signOutUser();
+        return;
+    }
+
+    renderUserChip(user);
+
+    if (!appStarted) {
+        appStarted = true;
+        initApp();
+    }
+
+    document.getElementById("auth-timeout")?.remove();
+    document.documentElement.classList.remove("auth-pending");
+});
