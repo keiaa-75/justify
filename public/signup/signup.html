@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign up — Justify</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+
+  <div class="auth-card">
+    <a href="index.html" class="auth-logo">
+      <i class="fa-solid fa-scale-balanced"></i>
+    </a>
+    <h1>Sign up to start listening</h1>
+
+    <form id="signup-page-form" class="auth-form">
+      <label for="signup-email">Email address</label>
+      <input type="email" id="signup-email" placeholder="GROUP1@gmail.com" required />
+
+      <label for="signup-password">Create a password</label>
+      <input type="password" id="signup-password" placeholder="••••••••" required />
+
+      <button type="submit" class="btn-taupe-full">Sign Up</button>
+    </form>
+
+    <div class="auth-switch">
+      <span>Already have an account?</span>
+      <a href="login.html">Log in here</a>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("signup-page-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("signup-email").value.trim() || "GROUP1@gmail.com";
+      localStorage.setItem("justifyUser", email);
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
