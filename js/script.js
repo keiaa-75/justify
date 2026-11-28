@@ -310,6 +310,9 @@ function openEpisodeModal(index) {
     document.getElementById("mini-cover").innerHTML = `<img src="${ep.cover}" alt="Cover" />`;
     document.getElementById("reopen-embed-btn").disabled = false;
 
+    // On phones the mini player stays hidden until the first episode is played
+    document.body.classList.add("has-player");
+
     startProgressTracking(ep.durationSeconds);
     playerModal.classList.remove("hidden");
 }
@@ -363,7 +366,124 @@ function renderSavedList() {
 }
 
 // =========================================================
-// 7. Auth Gate and Startup
+// 7. Mobile Tab Bar (Home / Search / Your Library)
+// =========================================================
+const tabButtons = document.querySelectorAll(".tabbar .tab");
+
+// CSS reads body[data-view] to decide what a phone shows (no effect on desktop)
+function setView(view) {
+    document.body.dataset.view = view;
+
+    tabButtons.forEach((tab) => {
+        const isActive = tab.dataset.view === view;
+        tab.classList.toggle("active", isActive);
+        if (isActive) {
+            tab.setAttribute("aria-current", "page");
+        } else {
+            tab.removeAttribute("aria-current");
+        }
+    });
+}
+
+tabButtons.forEach((tab) => {
+    tab.addEventListener("click", () => {
+        const view = tab.dataset.view;
+
+        if (view === "home") resetView();
+        setView(view);
+        if (view === "search") searchInput.focus();
+    });
+});
+
+// =========================================================
+// 8. Profile Menu (dropdown on desktop, full screen on phones)
+// =========================================================
+const profileBtn = document.getElementById("profile-btn");
+const profileMenu = document.getElementById("profile-menu");
+const logoutBtn = document.getElementById("logout-btn");
+
+function isProfileMenuOpen() {
+    return !profileMenu.classList.contains("hidden");
+}
+
+function setProfileMenu(open) {
+    profileMenu.classList.toggle("hidden", !open);
+    profileBtn.setAttribute("aria-expanded", String(open));
+}
+
+profileBtn.addEventListener("click", () => setProfileMenu(!isProfileMenuOpen()));
+
+document.getElementById("profile-close").addEventListener("click", () => {
+    setProfileMenu(false);
+    profileBtn.focus();
+});
+
+document.addEventListener("click", (event) => {
+    if (!isProfileMenuOpen()) return;
+    if (profileMenu.contains(event.target) || profileBtn.contains(event.target)) return;
+    setProfileMenu(false);
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isProfileMenuOpen()) {
+        setProfileMenu(false);
+        profileBtn.focus();
+    }
+});
+
+logoutBtn.addEventListener("click", async () => {
+    logoutBtn.disabled = true;
+    try {
+        // The auth watcher below sends us to login.html once this completes.
+        await signOutUser();
+    } catch (error) {
+        console.error("Sign-out failed:", error);
+        logoutBtn.disabled = false;
+    }
+});
+
+// Google serves profile photos sized by a "=s96-c" suffix; ask for the size we need
+function sizedPhoto(url, size) {
+    return url.replace(/=s\d+-c$/, `=s${size}-c`);
+}
+
+// Shows the Google photo, or the user's initial if there is no photo or it fails to load
+function fillAvatar(container, user, size) {
+    const initial = (user.displayName || user.email || "?").trim().charAt(0).toUpperCase();
+    container.textContent = "";
+
+    if (!user.photoURL) {
+        container.textContent = initial;
+        return;
+    }
+
+    const img = document.createElement("img");
+    img.alt = "";
+    // Google's image host can refuse requests that carry a referrer
+    img.referrerPolicy = "no-referrer";
+    img.src = sizedPhoto(user.photoURL, size);
+    img.addEventListener("error", () => {
+        container.textContent = initial;
+    });
+    container.appendChild(img);
+}
+
+function renderProfile(user) {
+    const name = user.displayName || user.email;
+
+    fillAvatar(document.getElementById("profile-avatar"), user, 96);
+    fillAvatar(document.getElementById("menu-avatar"), user, 192);
+
+    // textContent (not innerHTML) so a display name can never inject markup
+    document.getElementById("menu-name").textContent = name;
+    document.getElementById("menu-email").textContent = user.email;
+
+    profileBtn.title = name;
+    profileBtn.setAttribute("aria-label", `Account menu for ${name}`);
+}
+
+// =========================================================
+// 9. Auth Gate and Startup
 // =========================================================
 let appStarted = false;
 
@@ -372,41 +492,6 @@ function initApp() {
     renderMembers(membersData);
     syncArrowVisibility(episodesGrid, episodesPrevBtn);
     syncArrowVisibility(membersGrid, membersPrevBtn);
-}
-
-function renderUserChip(user) {
-    const authArea = document.getElementById("auth-area");
-    authArea.innerHTML = "";
-
-    const chip = document.createElement("div");
-    chip.className = "user-chip";
-    chip.title = user.email;
-
-    const icon = document.createElement("i");
-    icon.className = "fa-solid fa-user";
-
-    // textContent (not innerHTML) so a display name can never inject markup
-    const name = document.createElement("span");
-    name.textContent = user.displayName || user.email;
-
-    chip.append(icon, name);
-
-    const logoutBtn = document.createElement("button");
-    logoutBtn.type = "button";
-    logoutBtn.className = "logout-btn";
-    logoutBtn.textContent = "Log out";
-    logoutBtn.addEventListener("click", async () => {
-        logoutBtn.disabled = true;
-        try {
-            // The auth watcher below sends us to login.html once this completes.
-            await signOutUser();
-        } catch (error) {
-            console.error("Sign-out failed:", error);
-            logoutBtn.disabled = false;
-        }
-    });
-
-    authArea.append(chip, logoutBtn);
 }
 
 // Only a signed-in, verified @cvsu.edu.ph account may see the app.
@@ -422,7 +507,7 @@ watchAuth(async (user) => {
         return;
     }
 
-    renderUserChip(user);
+    renderProfile(user);
 
     if (!appStarted) {
         appStarted = true;

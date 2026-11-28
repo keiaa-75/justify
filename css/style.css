@@ -26,6 +26,8 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    /* Keeps content clear of notches/rounded corners (viewport-fit=cover) */
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 
 /* ================= Nav Bar ================= */
@@ -134,103 +136,56 @@ body {
 .topbar-right {
     display: flex;
     align-items: center;
-    gap: 14px;
     flex-shrink: 0;
 }
 
-.top-extra-links {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.top-nav-btn {
-    background: none;
+/* ================= Profile Avatar ================= */
+.avatar-btn {
+    width: 46px;
+    height: 46px;
+    padding: 4px;
     border: none;
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.88rem;
+    border-radius: 50%;
+    background: var(--surface-dark);
     cursor: pointer;
-    transition: color 0.2s, transform 0.2s;
-}
-
-.top-nav-btn:hover {
-    color: var(--white-smoke);
-    transform: scale(1.03);
-}
-
-.install-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.top-divider {
-    width: 1px;
-    height: 22px;
-    background: rgba(242, 244, 243, 0.2);
-}
-
-.auth-area {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-left: 6px;
-}
-
-.signup-link {
-    color: var(--text-muted);
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 0.9rem;
-    transition: color 0.2s, transform 0.2s;
-}
-
-.signup-link:hover {
-    color: var(--white-smoke);
-    transform: scale(1.04);
-}
-
-.login-pill {
-    background: var(--white-smoke);
-    color: var(--black);
-    text-decoration: none;
-    border-radius: 999px;
-    padding: 11px 26px;
-    font-weight: 700;
-    font-size: 0.92rem;
+    flex-shrink: 0;
     transition: background 0.2s, transform 0.2s;
 }
 
-.login-pill:hover {
-    background: var(--dusty-taupe);
-    transform: scale(1.04);
+.avatar-btn:hover,
+.avatar-btn[aria-expanded="true"] {
+    background: var(--jet-black);
+    transform: scale(1.05);
 }
 
-.user-chip {
+/* Shows the Google photo, or the user's initial if there is no photo */
+.avatar {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: var(--jet-black);
-    border: 1px solid var(--dusty-taupe);
-    color: var(--white-smoke);
-    padding: 7px 14px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--dusty-taupe);
+    color: var(--black);
+    font-size: 1rem;
+    font-weight: 700;
 }
 
-.logout-btn {
-    background: none;
-    border: none;
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
+.avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
-.logout-btn:hover {
-    color: var(--white-smoke);
+.avatar-btn:focus-visible,
+.menu-item:focus-visible,
+.menu-close:focus-visible,
+.tab:focus-visible {
+    outline: 2px solid var(--dusty-taupe);
+    outline-offset: 2px;
 }
 
 /* ================= Main Workspace ================= */
@@ -731,6 +686,125 @@ body {
     cursor: not-allowed;
 }
 
+/* ================= Bottom Tab Bar (phones only, shown in the responsive section) ================= */
+.tabbar {
+    display: none;
+    background: var(--black);
+    border-top: 1px solid rgba(94, 80, 63, 0.35);
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+}
+
+.tab {
+    flex: 1;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tab i {
+    font-size: 1.25rem;
+}
+
+.tab.active {
+    color: var(--white-smoke);
+}
+
+/* ================= Profile Menu =================
+   Desktop: dropdown under the avatar. Phones: full-screen (see responsive section).
+   It lives at <body> level so it is never trapped inside the animated top bar. */
+.profile-menu {
+    position: fixed;
+    top: 64px;
+    right: 18px;
+    width: 280px;
+    max-width: calc(100vw - 24px);
+    background: var(--jet-black);
+    border: 1px solid var(--stone-brown);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    z-index: 6000;
+    animation: popIn 0.18s ease;
+}
+
+.menu-close {
+    display: none;
+}
+
+.menu-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 14px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(242, 244, 243, 0.12);
+}
+
+.menu-user .avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    font-size: 1.4rem;
+}
+
+.menu-user-text {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.menu-user-text strong {
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.menu-user-text span {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.menu-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 10px;
+    background: none;
+    border: none;
+    border-radius: 8px;
+    color: var(--white-smoke);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.menu-item:hover {
+    background: rgba(242, 244, 243, 0.1);
+}
+
+.menu-item:disabled {
+    opacity: 0.5;
+    cursor: progress;
+}
+
 /* ================= Player Modal ================= */
 .modal-overlay {
     position: fixed;
@@ -907,22 +981,10 @@ body {
    block only needs to override what changes.
    ========================================================= */
 
-/* ---------- Small laptops ---------- */
-@media (max-width: 1100px) {
-    .top-extra-links,
-    .top-divider {
-        display: none;
-    }
-}
-
 /* ---------- Tablets ---------- */
 @media (max-width: 900px) {
     :root {
         --card-size: 190px;
-    }
-
-    .install-btn {
-        display: none;
     }
 
     .sidebar {
@@ -946,17 +1008,18 @@ body {
     }
 }
 
-/* ---------- Phones ---------- */
+/* ---------- Phones ----------
+   The tab bar switches between views through body[data-view]:
+   home = carousels, search = carousels + search bar, library = saved episodes. */
 @media (max-width: 720px) {
     :root {
         --card-size: 150px;
     }
 
-    /* Top bar: logo, home and account on row 1, search on row 2 */
+    /* Top bar: logo on the left, profile on the right (search bar only in the Search view) */
     .topbar {
-        height: auto;
-        flex-wrap: wrap;
-        padding: 10px 12px;
+        height: 56px;
+        padding: 0 12px;
         gap: 10px;
     }
 
@@ -965,83 +1028,65 @@ body {
     }
 
     .brand-logo {
-        order: 1;
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
     }
 
-    .home-btn {
-        order: 2;
-    }
-
-    .topbar-right {
-        order: 3;
-        margin-left: auto;
-        gap: 8px;
-    }
-
+    .home-btn,
     .search-container {
-        order: 4;
-        flex: 1 1 100%;
+        display: none;
+    }
+
+    body[data-view="search"] .search-container {
+        display: flex;
+        flex: 1;
         max-width: none;
-        height: 42px;
+        height: 40px;
     }
 
-    .auth-area {
-        margin-left: 0;
-        gap: 10px;
-    }
-
-    .login-pill {
-        padding: 9px 20px;
-    }
-
-    .user-chip span {
-        max-width: 110px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    /* Sidebar becomes a slim strip of saved episodes (only when something is saved) */
+    /* Views */
     .app-layout {
         flex-direction: column;
-        gap: 6px;
+        gap: 0;
         padding: 0 6px 6px;
     }
 
     .sidebar {
-        width: 100%;
-        padding: 10px 12px;
-        gap: 8px;
-        flex-shrink: 0;
+        display: none;
     }
 
-    .sidebar:not(:has(.saved-item)) {
+    body[data-view="library"] .sidebar {
+        display: flex;
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+    }
+
+    body[data-view="library"] .main-content {
         display: none;
     }
 
     .sidebar-card,
-    .sidebar-footer {
+    .sidebar-footer,
+    .sidebar-header .icon-circle-btn {
         display: none;
     }
 
-    .saved-list {
-        flex: none;
-        flex-direction: row;
-        overflow-x: auto;
-        overflow-y: hidden;
-        scrollbar-width: none;
-    }
-
-    .saved-list::-webkit-scrollbar {
-        display: none;
+    .library-title {
+        font-size: 1.4rem;
     }
 
     .saved-item {
-        flex: 0 0 auto;
-        max-width: 70vw;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        padding: 14px;
+        font-size: 0.95rem;
+    }
+
+    .saved-list:empty::before {
+        content: "Episodes you save will show up here.";
+        padding: 4px 6px;
+        font-size: 0.92rem;
+        color: var(--text-muted);
     }
 
     /* Content */
@@ -1083,17 +1128,21 @@ body {
         right: 8px;
     }
 
-    /* Player bar: info + controls on top, progress underneath */
+    /* Mini player: hidden until an episode has been played (body.has-player) */
     .player-bar {
+        display: none;
         height: auto;
-        display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         grid-template-areas:
             "info controls"
             "progress progress";
         align-items: center;
         gap: 6px 12px;
-        padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 14px;
+    }
+
+    body.has-player .player-bar {
+        display: grid;
     }
 
     .now-playing-info {
@@ -1127,6 +1176,70 @@ body {
 
     .player-extra {
         display: none;
+    }
+
+    /* Bottom tab bar */
+    .tabbar {
+        display: flex;
+    }
+
+    /* Profile menu becomes a full-screen list */
+    .profile-menu {
+        inset: 0;
+        width: auto;
+        max-width: none;
+        border: none;
+        border-radius: 0;
+        background: var(--black);
+        padding: calc(76px + env(safe-area-inset-top, 0px)) 28px 28px;
+        box-shadow: none;
+        overflow-y: auto;
+        animation: none;
+    }
+
+    .menu-close {
+        position: absolute;
+        top: calc(14px + env(safe-area-inset-top, 0px));
+        right: 16px;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        color: var(--white-smoke);
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+
+    .menu-user {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 0 0 24px;
+        margin-bottom: 8px;
+    }
+
+    .menu-user .avatar {
+        width: 72px;
+        height: 72px;
+        font-size: 1.8rem;
+    }
+
+    .menu-user-text strong {
+        font-size: 1.3rem;
+    }
+
+    .menu-item {
+        padding: 14px 0;
+        border-radius: 0;
+        font-size: 1.6rem;
+        font-weight: 800;
+    }
+
+    .menu-item:hover {
+        background: none;
     }
 
     /* Modal */
@@ -1201,7 +1314,8 @@ body {
     .sidebar,
     .main-content,
     .player-bar,
-    .modal-box {
+    .modal-box,
+    .profile-menu {
         animation: none;
     }
 

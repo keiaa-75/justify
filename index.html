@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
     <link rel="stylesheet" href="css/style.css" />
 </head>
-<body>
+<body data-view="home">
 
     <!-- Nav Bar -->
     <header class="topbar">
@@ -39,26 +39,25 @@
         </div>
 
         <div class="topbar-right">
-            <!-- Placeholder Buttons, will customize later -->
-            <nav class="top-extra-links">
-                <button type="button" class="top-nav-btn" data-placeholder="Button 1">Premium</button>
-                <button type="button" class="top-nav-btn" data-placeholder="Button 2">Support</button>
-                <button type="button" class="top-nav-btn" data-placeholder="Button 3">Download</button>
-            </nav>
-            <span class="top-divider"></span>
-            <button type="button" class="top-nav-btn install-btn" data-placeholder="Button 4">
-                <i class="fa-regular fa-circle-down"></i> Install App
+            <!-- Photo/initial is filled in by js/script.js once the user is verified -->
+            <button
+                type="button"
+                id="profile-btn"
+                class="avatar-btn"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="profile-menu"
+                title="Account"
+            >
+                <span class="avatar" id="profile-avatar"></span>
             </button>
-
-            <!-- Filled in by js/script.js once the user is verified -->
-            <div id="auth-area" class="auth-area"></div>
         </div>
     </header>
 
     <!-- Main Website Workspace  -->
     <div class="app-layout">
 
-        <!-- Recreation of Spotify-Style Sidebar -->
+        <!-- Recreation of Spotify-Style Sidebar (the "Your Library" tab on phones) -->
         <aside class="sidebar">
             <div class="sidebar-header">
                 <span class="library-title">Your Library</span>
@@ -159,6 +158,42 @@
             </button>
         </div>
     </footer>
+
+    <!-- Bottom tab bar (phones only, see css/style.css) -->
+    <nav class="tabbar" aria-label="Main">
+        <button type="button" class="tab active" data-view="home" aria-current="page">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+        </button>
+        <button type="button" class="tab" data-view="search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Search</span>
+        </button>
+        <button type="button" class="tab" data-view="library">
+            <i class="fa-solid fa-bookmark"></i>
+            <span>Your Library</span>
+        </button>
+    </nav>
+
+    <!-- Profile menu: a dropdown on desktop, a full-screen menu on phones -->
+    <div id="profile-menu" class="profile-menu hidden">
+        <button type="button" class="menu-close" id="profile-close" aria-label="Close menu">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+
+        <div class="menu-user">
+            <span class="avatar" id="menu-avatar"></span>
+            <div class="menu-user-text">
+                <strong id="menu-name"></strong>
+                <span id="menu-email"></span>
+            </div>
+        </div>
+
+        <button type="button" class="menu-item" id="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Log out</span>
+        </button>
+    </div>
 
     <!-- Modal for Episode Details -->
     <div id="player-modal" class="modal-overlay hidden">
