@@ -1,7 +1,9 @@
-import { isAllowedUser, signOutUser, watchAuth } from "./auth.js";
+import { isAllowedUser, signOutUser, watchAuth } from "./firebase.js";
 
 // =========================================================
 // 1. Podcast Ep and Group Member Data
+// The video id is taken from the last part of embedUrl,
+// so replace the placeholder links with each episode's real YouTube embed link.
 // =========================================================
 const episodesData = [
     {
@@ -110,8 +112,6 @@ const membersData = [
 // =========================================================
 let currentIndex = -1;
 let savedEpisodes = [];
-let elapsedSeconds = 0;
-let progressTimer = null;
 
 const episodesGrid = document.getElementById("episodes-grid");
 const membersGrid = document.getElementById("members-grid");
@@ -120,27 +120,44 @@ const membersPrevBtn = document.getElementById("members-prev");
 const searchInput = document.getElementById("search-input");
 const clearSearchBtn = document.getElementById("clear-search");
 
+const episodeView = document.getElementById("episode-view");
+const evVideo = document.getElementById("ev-video");
+const evHeart = document.getElementById("ev-heart");
+const barHeart = document.getElementById("bar-heart");
+const playToggle = document.getElementById("main-play-toggle");
+const toastEl = document.getElementById("toast");
+
+// =========================================================
+// 3. Helpers
+// =========================================================
 function formatTime(totalSec) {
     const mins = Math.floor(totalSec / 60);
     const secs = Math.floor(totalSec % 60);
     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
-function updateProgressBar(durationSec) {
-    const currentTimeEl = document.querySelector(".progress-wrap span:first-child");
-    const totalTimeEl = document.getElementById("player-duration");
-    const fillEl = document.querySelector(".progress-fill");
+// 765 -> "13 min", 3720 -> "1 hr 2 min"
+function formatLongDuration(totalSec) {
+    const totalMin = Math.max(1, Math.round(totalSec / 60));
+    const hours = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
 
-    const clamped = Math.min(elapsedSeconds, durationSec);
-    const percent = durationSec > 0 ? (clamped / durationSec) * 100 : 0;
+    if (hours === 0) return `${mins} min`;
+    return mins === 0 ? `${hours} hr` : `${hours} hr ${mins} min`;
+}
 
-    currentTimeEl.textContent = formatTime(clamped);
-    totalTimeEl.textContent = formatTime(durationSec);
-    fillEl.style.width = `${percent}%`;
+// embedUrl looks like https://www.youtube.com/embed/<videoId>
+function videoIdOf(ep) {
+    return new URL(ep.embedUrl).pathname.split("/").filter(Boolean).pop();
+}
+
+function episodeIndexFromHash() {
+    const id = new URLSearchParams(location.hash.slice(1)).get("episode");
+    return episodesData.findIndex((ep) => ep.id === id);
 }
 
 // =========================================================
-// 3. Render Carousel Cards
+// 4. Render Carousel Cards
 // =========================================================
 function renderEpisodes(list) {
     episodesGrid.innerHTML = "";
@@ -167,8 +184,7 @@ function renderEpisodes(list) {
         `;
 
         card.addEventListener("click", () => {
-            const idx = episodesData.findIndex((item) => item.id === ep.id);
-            openEpisodeModal(idx);
+            openEpisode(episodesData.findIndex((item) => item.id === ep.id));
         });
         episodesGrid.appendChild(card);
     });
@@ -199,7 +215,7 @@ function renderMembers(list) {
 
         card.addEventListener("click", () => {
             const idx = episodesData.findIndex((e) => e.id === member.episodeId);
-            if (idx !== -1) openEpisodeModal(idx);
+            if (idx !== -1) openEpisode(idx);
         });
         membersGrid.appendChild(card);
     });
@@ -208,7 +224,7 @@ function renderMembers(list) {
 }
 
 // =========================================================
-// 4. Carousel Scroll Arrows (Only show left once Scrolled)
+// 5. Carousel Scroll Arrows (Only show left once Scrolled)
 // =========================================================
 const SCROLL_STEP = 480;
 
@@ -240,7 +256,7 @@ document.getElementById("members-next").addEventListener("click", () => {
 });
 
 // =========================================================
-// 5. Working Search Bar (Will add Animation soon)
+// 6. Working Search Bar (Will add Animation soon)
 // =========================================================
 searchInput.addEventListener("input", (e) => {
     const query = e.target.value.trim().toLowerCase();
@@ -275,81 +291,377 @@ document.getElementById("show-all-episodes").addEventListener("click", resetView
 document.getElementById("show-all-members").addEventListener("click", resetView);
 
 // =========================================================
-// 6. Embedded Podcast Player Modal and the Bottom Bar
+// 7. Player (YouTube IFrame API)
+// One player lives inside the episode view for the whole session.
+// Hiding the view never touches it, so audio keeps playing.
 // =========================================================
-const playerModal = document.getElementById("player-modal");
-const embedContainer = document.getElementById("embed-container");
+const YT_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
 
-function startProgressTracking(durationSec) {
-    clearInterval(progressTimer);
-    elapsedSeconds = 0;
-    updateProgressBar(durationSec);
+let player = null;
+let playerReady = false;
+let queuedVideoId = null;
+let progressPoll = null;
+let apiPromise = null;
 
-    progressTimer = setInterval(() => {
-        if (elapsedSeconds < durationSec) {
-            elapsedSeconds += 1;
-            updateProgressBar(durationSec);
-        } else {
-            clearInterval(progressTimer);
-        }
-    }, 1000);
+function loadYouTubeApi() {
+    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
+    if (apiPromise) return apiPromise;
+
+    apiPromise = new Promise((resolve) => {
+        window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        tag.addEventListener("error", () => {
+            // Allow a later tap to try again (e.g. after reconnecting)
+            tag.remove();
+            apiPromise = null;
+            resolve(null);
+        });
+        document.head.appendChild(tag);
+    });
+
+    return apiPromise;
 }
 
-function openEpisodeModal(index) {
+function showVideoError() {
+    const message = document.createElement("p");
+    message.className = "ev-video-error";
+    message.textContent = "The video player couldn't load. Check your connection and try again.";
+    evVideo.replaceChildren(message);
+}
+
+async function playVideo(ep) {
+    const videoId = videoIdOf(ep);
+    const YT = await loadYouTubeApi();
+
+    if (!YT) {
+        showVideoError();
+        return;
+    }
+
+    // Another episode was chosen while the API was loading: that request wins
+    if (episodesData[currentIndex] !== ep) return;
+
+    if (player) {
+        if (playerReady) {
+            player.loadVideoById(videoId);
+        } else {
+            queuedVideoId = videoId;
+        }
+        return;
+    }
+
+    const mount = document.createElement("div");
+    evVideo.replaceChildren(mount);
+
+    player = new YT.Player(mount, {
+        videoId,
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+            onReady: handlePlayerReady,
+            onStateChange: handlePlayerStateChange
+        }
+    });
+}
+
+function handlePlayerReady() {
+    playerReady = true;
+    if (queuedVideoId) {
+        player.loadVideoById(queuedVideoId);
+        queuedVideoId = null;
+    }
+}
+
+function handlePlayerStateChange(event) {
+    const state = event.data;
+
+    setPlayingUI(state === YT_STATE.PLAYING || state === YT_STATE.BUFFERING);
+
+    if (state === YT_STATE.PLAYING) {
+        startProgressPoll();
+    } else {
+        stopProgressPoll();
+        syncProgress();
+    }
+
+    // Queue behaviour: continue with the next episode, stop after the last one
+    if (state === YT_STATE.ENDED && currentIndex < episodesData.length - 1) {
+        loadEpisode(currentIndex + 1);
+    }
+}
+
+function setPlayingUI(isPlaying) {
+    playToggle.querySelector("i").className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+    playToggle.title = isPlaying ? "Pause" : "Play";
+    playToggle.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
+}
+
+function startProgressPoll() {
+    stopProgressPoll();
+    progressPoll = setInterval(syncProgress, 500);
+    syncProgress();
+}
+
+function stopProgressPoll() {
+    clearInterval(progressPoll);
+    progressPoll = null;
+}
+
+function syncProgress() {
+    if (!playerReady || currentIndex === -1) return;
+    const duration = player.getDuration() || episodesData[currentIndex].durationSeconds;
+    updateProgress(player.getCurrentTime() || 0, duration);
+}
+
+function updateProgress(currentSec, durationSec) {
+    const currentTimeEl = document.querySelector(".progress-wrap span:first-child");
+    const totalTimeEl = document.getElementById("player-duration");
+    const fillEl = document.querySelector(".progress-fill");
+
+    const clamped = Math.min(currentSec, durationSec || currentSec);
+    const percent = durationSec > 0 ? (clamped / durationSec) * 100 : 0;
+
+    currentTimeEl.textContent = formatTime(clamped);
+    totalTimeEl.textContent = formatTime(durationSec);
+    fillEl.style.width = `${percent}%`;
+}
+
+function togglePlayback() {
+    if (currentIndex === -1) {
+        openEpisode(0);
+        return;
+    }
+    if (!playerReady) return;
+
+    if (player.getPlayerState() === YT_STATE.PLAYING) {
+        player.pauseVideo();
+    } else {
+        player.playVideo();
+    }
+}
+
+// Switches the episode everywhere (view, bar, video) without opening or closing the view
+function loadEpisode(index) {
     currentIndex = index;
     const ep = episodesData[index];
 
-    document.getElementById("modal-episode-title").textContent = ep.title;
-    document.getElementById("modal-episode-meta").textContent = `${ep.speaker} • ${formatTime(ep.durationSeconds)}`;
-    document.getElementById("modal-episode-desc").textContent = ep.description;
+    // Keep the address in sync if the view is open (e.g. when an episode auto-advances)
+    if (viewOpen) {
+        history.replaceState({ view: "episode" }, "", `#episode=${ep.id}`);
+    }
 
-    embedContainer.innerHTML = `<iframe src="${ep.embedUrl}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`;
+    renderEpisodeView(ep);
 
     document.getElementById("player-title").textContent = ep.title;
     document.getElementById("player-speaker").textContent = ep.speaker;
-    document.getElementById("mini-cover").innerHTML = `<img src="${ep.cover}" alt="Cover" />`;
+    document.getElementById("mini-cover").innerHTML = `<img src="${ep.cover}" alt="" />`;
     document.getElementById("reopen-embed-btn").disabled = false;
-
-    // On phones the mini player stays hidden until the first episode is played
     document.body.classList.add("has-player");
 
-    startProgressTracking(ep.durationSeconds);
-    playerModal.classList.remove("hidden");
+    updateProgress(0, ep.durationSeconds);
+    syncHeartButtons();
+    playVideo(ep);
 }
 
-document.getElementById("close-player-modal").addEventListener("click", () => {
-    playerModal.classList.add("hidden");
-    embedContainer.innerHTML = "";
-});
-
-document.getElementById("reopen-embed-btn").addEventListener("click", () => {
-    if (currentIndex !== -1) openEpisodeModal(currentIndex);
-});
-
-document.getElementById("main-play-toggle").addEventListener("click", () => {
-    openEpisodeModal(currentIndex === -1 ? 0 : currentIndex);
-});
+document.getElementById("main-play-toggle").addEventListener("click", togglePlayback);
 
 document.getElementById("next-btn").addEventListener("click", () => {
-    const nextIdx = (currentIndex + 1) % episodesData.length;
-    openEpisodeModal(nextIdx);
+    loadEpisode((currentIndex + 1) % episodesData.length);
 });
 
 document.getElementById("prev-btn").addEventListener("click", () => {
-    const prevIdx = (currentIndex - 1 + episodesData.length) % episodesData.length;
-    openEpisodeModal(prevIdx);
+    loadEpisode((currentIndex - 1 + episodesData.length) % episodesData.length);
 });
 
-// Save to Sidebar Library
-document.getElementById("save-to-list-btn").addEventListener("click", () => {
-    if (currentIndex === -1) return;
-    const ep = episodesData[currentIndex];
-    if (!savedEpisodes.some((item) => item.id === ep.id)) {
-        savedEpisodes.push(ep);
-        renderSavedList();
+// =========================================================
+// 8. Episode View (page on phones, dialog on desktop)
+// =========================================================
+const desktopQuery = window.matchMedia("(min-width: 721px)");
+let viewOpen = false;
+let lastFocused = null;
+
+function renderEpisodeView(ep) {
+    document.getElementById("ev-title").textContent = ep.title;
+    document.getElementById("ev-desc").textContent = ep.description;
+    document.getElementById("ev-meta").textContent = `${ep.speaker} • ${formatLongDuration(ep.durationSeconds)}`;
+    renderNextList();
+    episodeView.scrollTop = 0;
+}
+
+// Every other episode, starting with the one after the current one
+function renderNextList() {
+    const list = document.getElementById("ev-next");
+    list.textContent = "";
+
+    for (let step = 1; step < episodesData.length; step++) {
+        const ep = episodesData[(currentIndex + step) % episodesData.length];
+
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "next-item";
+
+        const img = document.createElement("img");
+        img.src = ep.cover;
+        img.alt = "";
+        img.loading = "lazy";
+
+        const text = document.createElement("span");
+        text.className = "next-item-text";
+
+        const title = document.createElement("span");
+        title.className = "next-item-title";
+        title.textContent = ep.title;
+
+        const sub = document.createElement("span");
+        sub.className = "next-item-sub";
+        sub.textContent = ep.speaker;
+
+        text.append(title, sub);
+        item.append(img, text);
+        item.addEventListener("click", () => loadEpisode(episodesData.indexOf(ep)));
+        list.appendChild(item);
+    }
+}
+
+function showEpisodeView() {
+    if (viewOpen) return;
+    viewOpen = true;
+    lastFocused = document.activeElement;
+    episodeView.classList.remove("is-away");
+    document.body.classList.add("episode-open");
+    document.getElementById("ev-back").focus({ preventScroll: true });
+}
+
+function hideEpisodeView() {
+    if (!viewOpen) return;
+    viewOpen = false;
+    episodeView.classList.add("is-away");
+    document.body.classList.remove("episode-open");
+
+    if (lastFocused && document.contains(lastFocused)) {
+        lastFocused.focus({ preventScroll: true });
+    }
+    lastFocused = null;
+}
+
+// Opens an episode and shows its view. Opening the one that is already loaded does not restart it.
+function openEpisode(index) {
+    if (index === -1) return;
+    if (index !== currentIndex) loadEpisode(index);
+
+    if (!viewOpen) {
+        // A history entry lets the phone's Back button close the page instead of leaving the site
+        history.pushState({ view: "episode" }, "", `#episode=${episodesData[index].id}`);
+        showEpisodeView();
+    }
+}
+
+function closeEpisodeView() {
+    if (!viewOpen) return;
+    hideEpisodeView();
+    if (history.state && history.state.view === "episode") history.back();
+}
+
+// Back/Forward buttons
+window.addEventListener("popstate", () => {
+    if (history.state && history.state.view === "episode") {
+        const idx = episodeIndexFromHash();
+        if (idx === -1) return;
+        if (idx !== currentIndex) loadEpisode(idx);
+        showEpisodeView();
+    } else {
+        hideEpisodeView();
     }
 });
 
+// A shared link (index.html#episode=ep3) opens that episode on load
+function openFromHash() {
+    const idx = episodeIndexFromHash();
+    if (idx === -1) return;
+
+    // Clean entry underneath, so Back closes the view instead of leaving the app
+    history.replaceState(null, "", location.pathname + location.search);
+    openEpisode(idx);
+}
+
+document.getElementById("ev-back").addEventListener("click", closeEpisodeView);
+document.getElementById("reopen-embed-btn").addEventListener("click", () => openEpisode(currentIndex));
+document.getElementById("now-playing").addEventListener("click", () => openEpisode(currentIndex));
+
+// Clicking the dimmed backdrop closes the dialog (desktop only; on phones the view is a full page)
+episodeView.addEventListener("click", (event) => {
+    if (event.target === episodeView && desktopQuery.matches) closeEpisodeView();
+});
+
+// ---------- Toast ----------
+let toastTimer = null;
+
+function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3000);
+}
+
+// ---------- Save (heart) ----------
+function isSaved(ep) {
+    return savedEpisodes.some((item) => item.id === ep.id);
+}
+
+function syncHeartButtons() {
+    const ep = episodesData[currentIndex];
+    const saved = ep ? isSaved(ep) : false;
+
+    [evHeart, barHeart].forEach((btn) => {
+        btn.classList.toggle("is-saved", saved);
+        btn.setAttribute("aria-pressed", String(saved));
+        btn.setAttribute("aria-label", saved ? "Remove from Your Library" : "Save to Your Library");
+        btn.querySelector("i").className = saved ? "fa-solid fa-heart" : "fa-regular fa-heart";
+    });
+}
+
+function toggleCurrentSaved() {
+    const ep = episodesData[currentIndex];
+    if (!ep) return;
+
+    const existing = savedEpisodes.findIndex((item) => item.id === ep.id);
+    if (existing === -1) {
+        savedEpisodes.push(ep);
+        showToast("Added to Your Library");
+    } else {
+        savedEpisodes.splice(existing, 1);
+        showToast("Removed from Your Library");
+    }
+
+    renderSavedList();
+    syncHeartButtons();
+}
+
+evHeart.addEventListener("click", toggleCurrentSaved);
+barHeart.addEventListener("click", toggleCurrentSaved);
+
+// ---------- Share ----------
+async function shareEpisode() {
+    const ep = episodesData[currentIndex];
+    if (!ep) return;
+
+    const link = `${location.origin}${location.pathname}#episode=${ep.id}`;
+
+    try {
+        await navigator.clipboard.writeText(link);
+        showToast("Link copied to clipboard");
+    } catch (error) {
+        console.error("Copy failed:", error);
+        showToast("Couldn't copy the link");
+    }
+}
+
+document.getElementById("ev-share").addEventListener("click", shareEpisode);
+
+// =========================================================
+// 9. Library (saved episodes)
+// =========================================================
 function renderSavedList() {
     const listEl = document.getElementById("saved-list");
     listEl.innerHTML = "";
@@ -358,15 +670,14 @@ function renderSavedList() {
         div.className = "saved-item";
         div.textContent = ep.title;
         div.addEventListener("click", () => {
-            const idx = episodesData.findIndex((item) => item.id === ep.id);
-            openEpisodeModal(idx);
+            openEpisode(episodesData.findIndex((item) => item.id === ep.id));
         });
         listEl.appendChild(div);
     });
 }
 
 // =========================================================
-// 7. Mobile Tab Bar (Home / Search / Your Library)
+// 10. Mobile Tab Bar (Home / Search / Your Library)
 // =========================================================
 const tabButtons = document.querySelectorAll(".tabbar .tab");
 
@@ -389,6 +700,7 @@ tabButtons.forEach((tab) => {
     tab.addEventListener("click", () => {
         const view = tab.dataset.view;
 
+        closeEpisodeView();
         if (view === "home") resetView();
         setView(view);
         if (view === "search") searchInput.focus();
@@ -396,7 +708,7 @@ tabButtons.forEach((tab) => {
 });
 
 // =========================================================
-// 8. Profile Menu (dropdown on desktop, full screen on phones)
+// 11. Profile Menu (dropdown on desktop, full screen on phones)
 // =========================================================
 const profileBtn = document.getElementById("profile-btn");
 const profileMenu = document.getElementById("profile-menu");
@@ -424,10 +736,15 @@ document.addEventListener("click", (event) => {
     setProfileMenu(false);
 });
 
+// Escape closes whichever layer is on top: the profile menu first, then the episode view
 document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && isProfileMenuOpen()) {
+    if (event.key !== "Escape") return;
+
+    if (isProfileMenuOpen()) {
         setProfileMenu(false);
         profileBtn.focus();
+    } else if (viewOpen) {
+        closeEpisodeView();
     }
 });
 
@@ -483,20 +800,48 @@ function renderProfile(user) {
 }
 
 // =========================================================
-// 9. Auth Gate and Startup
+// 12. Auth Gate and Startup
 // =========================================================
+const PENDING_HASH_KEY = "justify:pending-hash";
 let appStarted = false;
+
+// A shared link opened while logged out: remember the episode across the login redirect
+function stashPendingHash() {
+    try {
+        if (location.hash) sessionStorage.setItem(PENDING_HASH_KEY, location.hash);
+    } catch {
+        // sessionStorage can be unavailable (private mode); the link just won't survive the login
+    }
+}
+
+function restorePendingHash() {
+    try {
+        const pending = sessionStorage.getItem(PENDING_HASH_KEY);
+        if (!pending) return;
+        sessionStorage.removeItem(PENDING_HASH_KEY);
+        history.replaceState(null, "", location.pathname + location.search + pending);
+    } catch {
+        // Same as above: nothing to restore
+    }
+}
 
 function initApp() {
     renderEpisodes(episodesData);
     renderMembers(membersData);
     syncArrowVisibility(episodesGrid, episodesPrevBtn);
     syncArrowVisibility(membersGrid, membersPrevBtn);
+
+    // Start fetching the player script now so the first tap feels instant
+    loadYouTubeApi();
+
+    restorePendingHash();
+    openFromHash();
 }
 
 // Only a signed-in, verified @cvsu.edu.ph account may see the app.
 watchAuth(async (user) => {
     if (!user) {
+        stashPendingHash();
         window.location.replace("login.html");
         return;
     }

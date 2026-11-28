@@ -125,9 +125,9 @@
         </main>
     </div>
 
-    <!-- Sticky Player Bar -->
+    <!-- Player Bar: full bar on desktop, floating mini player on phones (only after leaving the episode page) -->
     <footer class="player-bar">
-        <div class="now-playing-info">
+        <div class="now-playing-info" id="now-playing">
             <div class="mini-cover" id="mini-cover">
                 <i class="fa-solid fa-scale-balanced"></i>
             </div>
@@ -139,8 +139,11 @@
 
         <div class="player-controls">
             <div class="control-buttons">
+                <button type="button" id="bar-heart" class="bar-heart" aria-pressed="false" aria-label="Save to Your Library">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
                 <button id="prev-btn" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
-                <button class="play-pause-main" id="main-play-toggle" title="Play">
+                <button class="play-pause-main" id="main-play-toggle" title="Play" aria-label="Play">
                     <i class="fa-solid fa-play"></i>
                 </button>
                 <button id="next-btn" title="Next"><i class="fa-solid fa-forward-step"></i></button>
@@ -148,7 +151,7 @@
             <div class="progress-wrap">
                 <span>0:00</span>
                 <div class="progress-bar"><div class="progress-fill"></div></div>
-                <span id="player-duration">15:00</span>
+                <span id="player-duration">0:00</span>
             </div>
         </div>
 
@@ -195,25 +198,42 @@
         </button>
     </div>
 
-    <!-- Modal for Episode Details -->
-    <div id="player-modal" class="modal-overlay hidden">
-        <div class="modal-box">
-            <button class="close-modal" id="close-player-modal"><i class="fa-solid fa-xmark"></i></button>
-            <div class="embed-header">
-                <h2 id="modal-episode-title">Episode Title</h2>
-                <p id="modal-episode-meta">Host Name</p>
+    <!-- Episode view: a full page on phones, a dialog on desktop.
+         The video lives here permanently, so hiding the view never interrupts playback. -->
+    <div id="episode-view" class="episode-view is-away" role="dialog" aria-modal="true" aria-labelledby="ev-title">
+        <section class="ev-sheet">
+            <button type="button" class="ev-back" id="ev-back" aria-label="Back">
+                <i class="fa-solid fa-arrow-left ev-icon-page"></i>
+                <i class="fa-solid fa-xmark ev-icon-dialog"></i>
+            </button>
+
+            <div class="ev-video" id="ev-video"></div>
+
+            <h2 class="ev-title" id="ev-title">Episode</h2>
+            <p class="ev-desc" id="ev-desc"></p>
+
+            <div class="ev-byline">
+                <span class="ev-byline-logo"><i class="fa-solid fa-scale-balanced"></i></span>
+                <span>Justify Podcast</span>
             </div>
+            <p class="ev-meta" id="ev-meta"></p>
 
-            <div class="embed-frame-wrapper" id="embed-container"></div>
-
-            <div class="embed-footer">
-                <p id="modal-episode-desc"></p>
-                <button id="save-to-list-btn" class="pill-btn-taupe">
-                    <i class="fa-solid fa-plus"></i> Save to Library
+            <div class="ev-actions">
+                <button type="button" class="ev-action" id="ev-heart" aria-pressed="false" aria-label="Save to Your Library">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+                <button type="button" class="ev-action" id="ev-share" aria-label="Share episode">
+                    <i class="fa-solid fa-arrow-up-from-bracket"></i>
                 </button>
             </div>
-        </div>
+
+            <h3 class="ev-next-title">Next episodes</h3>
+            <div class="ev-next" id="ev-next"></div>
+        </section>
     </div>
+
+    <!-- Spotify-style toast: slides up over the bottom bar -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <!-- Safety net: if sign-in never resolves (e.g. no connection), explain instead of showing a blank page -->
     <script>
