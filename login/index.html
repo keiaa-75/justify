@@ -1,82 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Justify — Member Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <link rel="stylesheet" href="login.css" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Justify — Member Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link rel="stylesheet" href="login.css" />
 </head>
 <body>
 
-  <div class="bg-grid"></div>
-  <div class="solar-flare"></div>
-  <canvas id="particleCanvas"></canvas>
-  <div class="vignette"></div>
+    <div class="bg-grid"></div>
+    <div class="solar-flare"></div>
+    <canvas id="particleCanvas"></canvas>
+    <div class="vignette"></div>
 
-  <div class="toast-container" id="toastContainer"></div>
+    <div class="toast-container" id="toastContainer"></div>
 
-  <div class="page-wrapper">
-    <div class="brand-section">
-      <a href="../index.html" class="brand-logo">
-        <i class="fa-solid fa-scale-balanced"></i> Justify
-    </a>
-    <h1>Open dialogue on <span>justice</span>, rights, and every episode.</h1>
-    <a href="../index.html" class="btn-action-outline">
-        Explore Episodes <i class="fa-solid fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
-    </a>
-</div>
+    <div class="page-wrapper">
+        <div class="brand-section">
+            <a href="../index.html" class="brand-logo">
+                <i class="fa-solid fa-scale-balanced"></i> Justify
+            </a>
+            <h1>Open dialogue on <span>justice</span>, rights, and every episode.</h1>
+            <a href="../index.html" class="btn-action-outline">
+                Explore Episodes <i class="fa-solid fa-arrow-right" style="font-size: 11px; margin-left: 4px;"></i>
+            </a>
+        </div>
 
-<div class="login-card">
-  <h2 class="card-title">Log In to Justify</h2>
+        <div class="login-card">
+            <h2 class="card-title">Log In to Justify</h2>
 
-  <div class="oauth-group">
-    <button type="button" class="btn-oauth" id="googleBtn">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="14" height="14" />
-      <span>Google</span>
-  </button>
-  <button type="button" class="btn-oauth" id="discordBtn">
-      <i class="fa-brands fa-discord" style="color: #5865F2; font-size: 14px;"></i>
-      <span>Discord</span>
-  </button>
-</div>
+            <div class="oauth-group">
+                <button type="button" class="btn-oauth" id="googleBtn">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="14" height="14" />
+                    <span>Google</span>
+                </button>
+                <button type="button" class="btn-oauth" id="discordBtn">
+                    <i class="fa-brands fa-discord" style="color: #5865F2; font-size: 14px;"></i>
+                    <span>Discord</span>
+                </button>
+            </div>
 
-<div class="footer-divider">Or continue with</div>
+            <div class="footer-divider">Or continue with</div>
 
-<form autocomplete="off" action="/auth/login" id="loginForm">
-    <div class="input-block">
-      <label class="input-label" for="loginEmail">Email or Group ID</label>
-      <div class="input-wrapper">
-        <input type="text" id="loginEmail" name="username" value="GROUP1@gmail.com" placeholder="GROUP1@gmail.com" required />
-        <i class="fa-regular fa-envelope input-icon-left"></i>
+            <form autocomplete="off" action="/auth/login" id="loginForm">
+                <div class="input-block">
+                    <label class="input-label" for="loginEmail">Email or Group ID</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="loginEmail" name="username" value="GROUP1@gmail.com" placeholder="GROUP1@gmail.com" required />
+                        <i class="fa-regular fa-envelope input-icon-left"></i>
+                    </div>
+                </div>
+
+                <div class="input-block">
+                    <label class="input-label" for="loginPassword">Your Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="loginPassword" name="password" value="justify2026" placeholder="••••••••••••" required />
+                        <i class="fa-solid fa-lock input-icon-left"></i>
+                        <i class="fa-regular fa-eye input-icon-right" id="toggleIcon"></i>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe" checked />
+                        <span class="custom-checkmark"></span>
+                        Remember me
+                    </label>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary">Log in to Justify</button>
+            </form>
+        </div>
     </div>
-</div>
 
-<div class="input-block">
-  <label class="input-label" for="loginPassword">Your Password</label>
-  <div class="input-wrapper">
-    <input type="password" id="loginPassword" name="password" value="justify2026" placeholder="••••••••••••" required />
-    <i class="fa-solid fa-lock input-icon-left"></i>
-    <i class="fa-regular fa-eye input-icon-right" id="toggleIcon"></i>
-</div>
-</div>
-
-<div class="form-options">
-  <label class="remember-me">
-    <input type="checkbox" id="rememberMe" checked />
-    <span class="custom-checkmark"></span>
-    Remember me
-</label>
-<a href="#" class="forgot-link">Forgot password?</a>
-</div>
-
-<button type="submit" class="btn-primary">Log in to Justify</button>
-</form>
-</div>
-</div>
-
-<script src="login.js"></script>
+    <script src="login.js"></script>
 </body>
 </html>
