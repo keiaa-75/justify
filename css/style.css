@@ -81,23 +81,23 @@ body {
 }
 
 .brand-logo {
-    --icon-size: 24px;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--white-smoke);
-    color: var(--black);
+    --logo-size: 32px;
     display: flex;
     align-items: center;
     justify-content: center;
     text-decoration: none;
     flex-shrink: 0;
-    transition: transform 0.2s ease, background 0.2s ease;
+    transition: transform 0.2s ease;
+}
+
+.brand-logo img {
+    width: var(--logo-size);
+    height: var(--logo-size);
+    display: block;
 }
 
 .brand-logo:hover {
     transform: scale(1.07);
-    background: var(--dusty-taupe);
 }
 
 .home-btn {
@@ -1224,9 +1224,7 @@ body {
     }
 
     .brand-logo {
-        --icon-size: 22px;
-        width: 36px;
-        height: 36px;
+        --logo-size: 28px;
     }
 
     .home-btn,
