@@ -28,7 +28,7 @@ function setLoading(isLoading, label = "Continue with Google") {
     googleLabel.textContent = label;
 }
 
-/** Turns an auth error into a friendly message (null = show nothing). */
+// returns a friendly message, or null to show nothing
 function describeError(error) {
     console.error("Sign-in error:", error);
 
@@ -59,7 +59,7 @@ googleBtn.addEventListener("click", async () => {
 
     try {
         await signInWithGoogle();
-        // Success: watchAuth below redirects to the app.
+        // the watcher below redirects to the app
         setLoading(true, "Signing you in…");
     } catch (error) {
         const message = describeError(error);
@@ -70,8 +70,7 @@ googleBtn.addEventListener("click", async () => {
     }
 });
 
-// Already signed in with a valid account: skip the login screen.
-// Leftover session from a non-CvSU account: sign it out.
+// skip the login screen when already signed in; sign out a leftover non-cvsu session
 watchAuth(async (user) => {
     if (!user) return;
 

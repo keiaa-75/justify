@@ -1,6 +1,3 @@
-// Firebase setup and auth helpers, shared by every page.
-// The config values identify the project; they are not secrets.
-// Access is enforced by Firebase Auth + Firestore security rules, not by hiding this file.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
     getAuth,
@@ -10,6 +7,7 @@ import {
     onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
+// these values identify the project and are not secrets; access is enforced by auth and security rules
 const firebaseConfig = {
     apiKey: "AIzaSyAqbCccJWKbdQXDoYa7P43tHeLBQTN4wEg",
     authDomain: "ethics-justify.firebaseapp.com",
@@ -24,24 +22,16 @@ const auth = getAuth(app);
 
 export const ALLOWED_DOMAIN = "cvsu.edu.ph";
 
-/**
- * True only for a signed-in, verified account on the allowed domain.
- * This is a convenience check for the UI. The real enforcement is done
- * by the Firestore security rules (added in a later step).
- */
+// ui-level check only; the firestore security rules do the real enforcement
 export function isAllowedUser(user) {
     if (!user || !user.email || !user.emailVerified) return false;
     return user.email.toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`);
 }
 
-/**
- * Opens the Google sign-in popup and rejects accounts outside the allowed domain.
- * Popup is used instead of redirect because the redirect flow is unreliable
- * when the site (github.io) and authDomain (firebaseapp.com) differ.
- */
+// popup rather than redirect: the redirect flow breaks when the site and authDomain differ
 export async function signInWithGoogle() {
     const provider = new GoogleAuthProvider();
-    // "hd" only pre-filters Google's account picker; it is a hint, not security.
+    // "hd" only filters the account picker; it is a hint, not security
     provider.setCustomParameters({ hd: ALLOWED_DOMAIN, prompt: "select_account" });
 
     const { user } = await signInWithPopup(auth, provider);
@@ -63,7 +53,7 @@ export function signOutUser() {
     return signOut(auth);
 }
 
-/** Calls callback(user | null) now and whenever the sign-in state changes. */
+// calls callback(user | null) now and on every sign-in change
 export function watchAuth(callback) {
     return onAuthStateChanged(auth, callback);
 }
