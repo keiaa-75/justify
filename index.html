@@ -130,22 +130,38 @@
 
                     <div class="ev-video" id="ev-video"></div>
 
-                    <h2 class="ev-title" id="ev-title">Episode</h2>
-                    <p class="ev-desc" id="ev-desc"></p>
+                    <div class="ev-header">
+                        <div class="ev-header-main">
+                            <div class="ev-byline">
+                                <span class="ev-byline-logo"><span class="icon" aria-hidden="true">balance</span></span>
+                                <span>Justify Podcast</span>
+                                <span class="ev-meta-sep" aria-hidden="true">•</span>
+                                <span class="ev-meta" id="ev-meta"></span>
+                            </div>
 
-                    <div class="ev-byline">
-                        <span class="ev-byline-logo"><span class="icon" aria-hidden="true">balance</span></span>
-                        <span>Justify Podcast</span>
+                            <h2 class="ev-title" id="ev-title">Episode</h2>
+                        </div>
+
+                        <div class="ev-actions">
+                            <button type="button" class="ev-action" id="ev-heart" aria-pressed="false" aria-label="Save to Your Library">
+                                <span class="icon" aria-hidden="true">favorite</span>
+                            </button>
+                            <button type="button" class="ev-action" id="ev-share" aria-label="Share episode">
+                                <span class="icon" aria-hidden="true">ios_share</span>
+                            </button>
+                        </div>
                     </div>
-                    <p class="ev-meta" id="ev-meta"></p>
 
-                    <div class="ev-actions">
-                        <button type="button" class="ev-action" id="ev-heart" aria-pressed="false" aria-label="Save to Your Library">
-                            <span class="icon" aria-hidden="true">favorite</span>
-                        </button>
-                        <button type="button" class="ev-action" id="ev-share" aria-label="Share episode">
-                            <span class="icon" aria-hidden="true">ios_share</span>
-                        </button>
+                    <div class="ev-details-card">
+                        <div class="ev-details-section">
+                            <span class="ev-details-label">About this episode</span>
+                            <p class="ev-desc" id="ev-desc"></p>
+                        </div>
+
+                        <div class="ev-details-section" id="ev-members-section">
+                            <span class="ev-details-label">Featured in this video</span>
+                            <div class="ev-members" id="ev-members"></div>
+                        </div>
                     </div>
 
                     <h3 class="ev-next-title">Next episodes</h3>

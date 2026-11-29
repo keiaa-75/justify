@@ -450,6 +450,18 @@ body {
     transition: opacity 0.2s, background 0.2s, color 0.2s, transform 0.2s;
 }
 
+.carousel-arrow.hidden {
+    display: none;
+}
+
+.carousel-wrapper.no-overflow::before,
+.carousel-wrapper.no-overflow::after,
+.carousel-wrapper:not(.can-scroll-left)::before,
+.carousel-wrapper:not(.can-scroll-right)::after {
+    opacity: 0;
+    pointer-events: none;
+}
+
 /* left arrow stays hidden until the carousel is scrolled */
 .prev-arrow {
     left: 10px;
@@ -1572,5 +1584,50 @@ body {
 
     .cards-track {
         scroll-behavior: auto;
+    }
+}
+
+.search-pending {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+    pointer-events: none;
+}
+
+@keyframes searchResultPop {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.95);
+        filter: brightness(1.15);
+    }
+    65% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.01);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+    }
+}
+
+.search-reveal {
+    animation: searchResultPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+.empty-msg:not(.hidden) {
+    animation: searchResultPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-pending {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .search-reveal,
+    .empty-msg:not(.hidden) {
+        animation: none;
     }
 }

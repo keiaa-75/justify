@@ -103,6 +103,12 @@ const membersData = [
     }
 ];
 
+const placeholderPhrases = [
+    "What do you want to listen to?",
+    "Search Episodes, Group Members, or Playlists...",
+    "Find podcasts or albums...",
+];
+
 let currentIndex = -1;
 let savedEpisodes = [];
 
@@ -111,7 +117,10 @@ const episodesGrid = document.getElementById("episodes-grid");
 const membersGrid = document.getElementById("members-grid");
 const episodesPrevBtn = document.getElementById("episodes-prev");
 const membersPrevBtn = document.getElementById("members-prev");
+const episodesNextBtn = document.getElementById("episodes-next");
+const membersNextBtn = document.getElementById("members-next");
 const searchInput = document.getElementById("search-input");
+const searchBar = document.getElementById("search-input");
 const clearSearchBtn = document.getElementById("clear-search");
 
 const episodeView = document.getElementById("episode-view");
@@ -151,10 +160,12 @@ function renderEpisodes(list) {
     const noMsg = document.getElementById("no-episodes-msg");
 
     if (list.length === 0) {
-        noMsg.classList.remove("hidden");
-        return;
+    noMsg.classList.remove("hidden");
+    requestAnimationFrame(() => syncArrowVisibility(episodesGrid, episodesPrevBtn, episodesNextBtn));
+    return;
     }
     noMsg.classList.add("hidden");
+    requestAnimationFrame(() => syncArrowVisibility(episodesGrid, episodesPrevBtn, episodesNextBtn));
 
     list.forEach((ep) => {
         const card = document.createElement("div");
@@ -185,9 +196,11 @@ function renderMembers(list) {
 
     if (list.length === 0) {
         noMsg.classList.remove("hidden");
+        requestAnimationFrame(() => syncArrowVisibility(membersGrid, membersPrevBtn, membersNextBtn));
         return;
     }
     noMsg.classList.add("hidden");
+    requestAnimationFrame(() => syncArrowVisibility(membersGrid, membersPrevBtn, membersNextBtn));
 
     list.forEach((member) => {
         const card = document.createElement("div");
@@ -212,18 +225,41 @@ function renderMembers(list) {
 
 const SCROLL_STEP = 480;
 
-function syncArrowVisibility(track, prevBtn) {
-    prevBtn.classList.toggle("visible", track.scrollLeft > 5);
+function syncArrowVisibility(track, prevBtn, nextBtn = null) {
+    if (!track) return;
+
+    const wrapper = track.closest(".carousel-wrapper");
+    const hasOverflow = track.scrollWidth > track.clientWidth + 2;
+    const atStart = track.scrollLeft <= 5;
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 5;
+
+    if (prevBtn) {
+        prevBtn.classList.toggle("visible", hasOverflow && !atStart);
+    }
+
+    if (nextBtn) {
+        nextBtn.classList.toggle("hidden", !hasOverflow || atEnd);
+    }
+
+    if (wrapper) {
+        wrapper.classList.toggle("no-overflow", !hasOverflow);
+        wrapper.classList.toggle("can-scroll-left", hasOverflow && !atStart);
+        wrapper.classList.toggle("can-scroll-right", hasOverflow && !atEnd);
+    }
 }
 
-episodesGrid.addEventListener("scroll", () => syncArrowVisibility(episodesGrid, episodesPrevBtn));
-membersGrid.addEventListener("scroll", () => syncArrowVisibility(membersGrid, membersPrevBtn));
+episodesGrid.addEventListener("scroll", () =>
+    syncArrowVisibility(episodesGrid, episodesPrevBtn, episodesNextBtn)
+);
+membersGrid.addEventListener("scroll", () =>
+    syncArrowVisibility(membersGrid, membersPrevBtn, membersNextBtn)
+);
 
 episodesPrevBtn.addEventListener("click", () => {
     episodesGrid.scrollBy({ left: -SCROLL_STEP, behavior: "smooth" });
 });
 
-document.getElementById("episodes-next").addEventListener("click", () => {
+episodesNextBtn.addEventListener("click", () => {
     episodesGrid.scrollBy({ left: SCROLL_STEP, behavior: "smooth" });
 });
 
@@ -231,42 +267,9 @@ membersPrevBtn.addEventListener("click", () => {
     membersGrid.scrollBy({ left: -SCROLL_STEP, behavior: "smooth" });
 });
 
-document.getElementById("members-next").addEventListener("click", () => {
+membersNextBtn.addEventListener("click", () => {
     membersGrid.scrollBy({ left: SCROLL_STEP, behavior: "smooth" });
 });
-
-searchInput.addEventListener("input", (e) => {
-    closeEpisodeView();
-
-    const query = e.target.value.trim().toLowerCase();
-    clearSearchBtn.classList.toggle("hidden", query.length === 0);
-
-    const filteredEpisodes = episodesData.filter(
-        (ep) =>
-            ep.title.toLowerCase().includes(query) ||
-            ep.speaker.toLowerCase().includes(query)
-    );
-
-    const filteredMembers = membersData.filter(
-        (m) =>
-            m.name.toLowerCase().includes(query) ||
-            m.role.toLowerCase().includes(query)
-    );
-
-    renderEpisodes(filteredEpisodes);
-    renderMembers(filteredMembers);
-});
-
-function resetView() {
-    searchInput.value = "";
-    clearSearchBtn.classList.add("hidden");
-    renderEpisodes(episodesData);
-    renderMembers(membersData);
-}
-
-clearSearchBtn.addEventListener("click", resetView);
-document.getElementById("show-all-episodes").addEventListener("click", resetView);
-document.getElementById("show-all-members").addEventListener("click", resetView);
 
 // one player lives in the episode view for the whole session, so hiding the view never interrupts audio
 const YT_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
@@ -830,3 +833,166 @@ watchAuth(async (user) => {
     document.getElementById("auth-timeout")?.remove();
     document.documentElement.classList.remove("auth-pending");
 });
+
+let phraseIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+let typingTimeout;
+let blinkInterval;
+let searchDebounceTimer;
+const revealTimers = {};
+
+function stopTypewriter(clearPlaceholder = false) {
+    clearTimeout(typingTimeout);
+    clearInterval(blinkInterval);
+    if (clearPlaceholder && searchInput) {
+        searchInput.placeholder = "";
+    }
+}
+
+function restartTypewriter() {
+    if (!searchInput || document.activeElement === searchInput || searchInput.value.trim() !== "") {
+        return;
+    }
+    stopTypewriter(false);
+    charIndex = 0;
+    isDeleting = false;
+    typingTimeout = setTimeout(playTypewriter, 100);
+}
+
+function playTypewriter() {
+    if (!searchInput) return;
+
+    clearTimeout(typingTimeout);
+    clearInterval(blinkInterval);
+
+    if (document.activeElement === searchInput || searchInput.value.trim() !== "") {
+        searchInput.placeholder = "";
+        return;
+    }
+
+    const currentPhrase = placeholderPhrases[phraseIndex];
+
+    if (isDeleting) {
+        charIndex = Math.max(0, charIndex - 1);
+    } else {
+        charIndex = Math.min(currentPhrase.length, charIndex + 1);
+    }
+
+    searchInput.placeholder = currentPhrase.substring(0, charIndex) + "|";
+
+    let dynamicSpeed = isDeleting ? 40 : 80;
+
+    if (!isDeleting && charIndex === currentPhrase.length) {
+        dynamicSpeed = 2000;
+        isDeleting = true;
+
+        let cursorVisible = true;
+        blinkInterval = setInterval(() => {
+            if (document.activeElement === searchInput || searchInput.value.trim() !== "") {
+                stopTypewriter(true);
+                return;
+            }
+            cursorVisible = !cursorVisible;
+            searchInput.placeholder = currentPhrase + (cursorVisible ? "|" : " ");
+        }, 450);
+    } else if (isDeleting && charIndex === 0) {
+        isDeleting = false;
+        phraseIndex = (phraseIndex + 1) % placeholderPhrases.length;
+        dynamicSpeed = 600;
+    }
+
+    typingTimeout = setTimeout(playTypewriter, dynamicSpeed);
+}
+
+function animateTrackCards(trackId, delayMs = 250) {
+    const track = document.getElementById(trackId);
+    if (!track) return;
+
+    clearTimeout(revealTimers[trackId]);
+
+    revealTimers[trackId] = setTimeout(() => {
+        const cards = Array.from(track.children);
+
+        cards.forEach((card, index) => {
+            card.classList.remove("search-reveal");
+            void card.offsetWidth;
+            card.style.animationDelay = `${Math.min(index * 45, 270)}ms`;
+            card.classList.add("search-reveal");
+        });
+    }, delayMs);
+}
+
+function resetView() {
+    if (!searchInput) return;
+
+    clearTimeout(searchDebounceTimer);
+    searchInput.value = "";
+    clearSearchBtn?.classList.add("hidden");
+
+    if (typeof renderEpisodes === "function" && typeof episodesData !== "undefined") {
+        renderEpisodes(episodesData);
+    }
+    if (typeof renderMembers === "function" && typeof membersData !== "undefined") {
+        renderMembers(membersData);
+    }
+
+    animateTrackCards("episodes-grid", 0);
+    animateTrackCards("members-grid", 0);
+
+    restartTypewriter();
+}
+
+if (searchInput) {
+    playTypewriter();
+
+    searchInput.addEventListener("focus", () => {
+        stopTypewriter(true);
+    });
+
+    searchInput.addEventListener("blur", () => {
+        if (searchInput.value.trim() === "") {
+            restartTypewriter();
+        }
+    });
+
+    searchInput.addEventListener("input", (e) => {
+        const query = e.target.value.trim().toLowerCase();
+
+        if (query !== "") {
+            stopTypewriter(true);
+        }
+
+        clearSearchBtn?.classList.toggle("hidden", query.length === 0);
+
+        clearTimeout(searchDebounceTimer);
+
+        searchDebounceTimer = setTimeout(() => {
+            if (typeof closeEpisodeView === "function") {
+                closeEpisodeView();
+            }
+
+            const filteredEpisodes = episodesData.filter(
+                (ep) =>
+                    ep.title.toLowerCase().includes(query) ||
+                    ep.speaker.toLowerCase().includes(query)
+            );
+
+            const filteredMembers = membersData.filter(
+                (m) =>
+                    m.name.toLowerCase().includes(query) ||
+                    m.role.toLowerCase().includes(query)
+            );
+
+            renderEpisodes(filteredEpisodes);
+            renderMembers(filteredMembers);
+
+            animateTrackCards("episodes-grid", 0);
+            animateTrackCards("members-grid", 0);
+        }, 250);
+    });
+}
+
+clearSearchBtn?.addEventListener("click", resetView);
+document.getElementById("show-all-episodes")?.addEventListener("click", resetView);
+document.getElementById("show-all-members")?.addEventListener("click", resetView);
