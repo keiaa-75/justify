@@ -1,16 +1,12 @@
 import { isAllowedUser, signOutUser, watchAuth } from "./firebase.js";
 
-// =========================================================
-// 1. Podcast Ep and Group Member Data
-// The video id is taken from the last part of embedUrl,
-// so replace the placeholder links with each episode's real YouTube embed link.
-// =========================================================
+// replace the placeholder embed links; the video id is read from the end of each url
 const episodesData = [
     {
         id: "ep1",
         title: "What is Justice and Fairness?",
         speaker: "Episode 1",
-        durationSeconds: 765, // 12:45
+        durationSeconds: 765,
         cover: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=500&q=80",
         description: "Exploring procedural fairness and equal protection under the law.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
@@ -19,7 +15,7 @@ const episodesData = [
         id: "ep2",
         title: "Principles of Justice",
         speaker: "Episode 2",
-        durationSeconds: 920, // 15:20
+        durationSeconds: 920,
         cover: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=500&q=80",
         description: "Free expression, press freedom, and core principles of justice.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
@@ -28,7 +24,7 @@ const episodesData = [
         id: "ep3",
         title: "Three Kinds of Justice",
         speaker: "Episode 3",
-        durationSeconds: 1090, // 18:10
+        durationSeconds: 1090,
         cover: "https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=500&q=80",
         description: "Distributive, procedural, and retributive justice compared.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
@@ -37,7 +33,7 @@ const episodesData = [
         id: "ep4",
         title: "Distributive Justice",
         speaker: "Episode 4",
-        durationSeconds: 845, // 14:05
+        durationSeconds: 845,
         cover: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=80",
         description: "Fair allocation of rights, resources, and opportunities.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
@@ -46,7 +42,7 @@ const episodesData = [
         id: "ep5",
         title: "Restorative Justice in Practice",
         speaker: "Episode 5",
-        durationSeconds: 990, // 16:30
+        durationSeconds: 990,
         cover: "https://images.unsplash.com/photo-1479142506502-19b3a3b7ff33?auto=format&fit=crop&w=500&q=80",
         description: "Rehabilitation and community healing in modern justice systems.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
@@ -55,7 +51,7 @@ const episodesData = [
         id: "ep6",
         title: "Fair Trial & Legal Aid Access",
         speaker: "Episode 6",
-        durationSeconds: 830, // 13:50
+        durationSeconds: 830,
         cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
         description: "Why accessible counsel matters for every citizen.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
@@ -107,12 +103,10 @@ const membersData = [
     }
 ];
 
-// =========================================================
-// 2. State and DOM References
-// =========================================================
 let currentIndex = -1;
 let savedEpisodes = [];
 
+const mainContent = document.querySelector(".main-content");
 const episodesGrid = document.getElementById("episodes-grid");
 const membersGrid = document.getElementById("members-grid");
 const episodesPrevBtn = document.getElementById("episodes-prev");
@@ -127,16 +121,13 @@ const barHeart = document.getElementById("bar-heart");
 const playToggle = document.getElementById("main-play-toggle");
 const toastEl = document.getElementById("toast");
 
-// =========================================================
-// 3. Helpers
-// =========================================================
 function formatTime(totalSec) {
     const mins = Math.floor(totalSec / 60);
     const secs = Math.floor(totalSec % 60);
     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
-// 765 -> "13 min", 3720 -> "1 hr 2 min"
+// e.g. 765 -> "13 min", 3720 -> "1 hr 2 min"
 function formatLongDuration(totalSec) {
     const totalMin = Math.max(1, Math.round(totalSec / 60));
     const hours = Math.floor(totalMin / 60);
@@ -146,7 +137,6 @@ function formatLongDuration(totalSec) {
     return mins === 0 ? `${hours} hr` : `${hours} hr ${mins} min`;
 }
 
-// embedUrl looks like https://www.youtube.com/embed/<videoId>
 function videoIdOf(ep) {
     return new URL(ep.embedUrl).pathname.split("/").filter(Boolean).pop();
 }
@@ -156,9 +146,6 @@ function episodeIndexFromHash() {
     return episodesData.findIndex((ep) => ep.id === id);
 }
 
-// =========================================================
-// 4. Render Carousel Cards
-// =========================================================
 function renderEpisodes(list) {
     episodesGrid.innerHTML = "";
     const noMsg = document.getElementById("no-episodes-msg");
@@ -175,8 +162,8 @@ function renderEpisodes(list) {
         card.innerHTML = `
             <div class="cover-wrapper">
                 <img src="${ep.cover}" alt="${ep.title}" />
-                <button type="button" class="hover-play-btn" title="Play Episode">
-                    <i class="fa-solid fa-play"></i>
+                <button type="button" class="hover-play-btn" title="Play Episode" aria-label="Play ${ep.title}">
+                    <span class="icon fill" aria-hidden="true">play_arrow</span>
                 </button>
             </div>
             <div class="card-title" title="${ep.title}">${ep.title}</div>
@@ -223,17 +210,10 @@ function renderMembers(list) {
     syncArrowVisibility(membersGrid, membersPrevBtn);
 }
 
-// =========================================================
-// 5. Carousel Scroll Arrows (Only show left once Scrolled)
-// =========================================================
 const SCROLL_STEP = 480;
 
 function syncArrowVisibility(track, prevBtn) {
-    if (track.scrollLeft > 5) {
-        prevBtn.classList.add("visible");
-    } else {
-        prevBtn.classList.remove("visible");
-    }
+    prevBtn.classList.toggle("visible", track.scrollLeft > 5);
 }
 
 episodesGrid.addEventListener("scroll", () => syncArrowVisibility(episodesGrid, episodesPrevBtn));
@@ -255,10 +235,9 @@ document.getElementById("members-next").addEventListener("click", () => {
     membersGrid.scrollBy({ left: SCROLL_STEP, behavior: "smooth" });
 });
 
-// =========================================================
-// 6. Working Search Bar (Will add Animation soon)
-// =========================================================
 searchInput.addEventListener("input", (e) => {
+    closeEpisodeView();
+
     const query = e.target.value.trim().toLowerCase();
     clearSearchBtn.classList.toggle("hidden", query.length === 0);
 
@@ -286,15 +265,10 @@ function resetView() {
 }
 
 clearSearchBtn.addEventListener("click", resetView);
-document.getElementById("reset-home-btn").addEventListener("click", resetView);
 document.getElementById("show-all-episodes").addEventListener("click", resetView);
 document.getElementById("show-all-members").addEventListener("click", resetView);
 
-// =========================================================
-// 7. Player (YouTube IFrame API)
-// One player lives inside the episode view for the whole session.
-// Hiding the view never touches it, so audio keeps playing.
-// =========================================================
+// one player lives in the episode view for the whole session, so hiding the view never interrupts audio
 const YT_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
 
 let player = null;
@@ -313,7 +287,6 @@ function loadYouTubeApi() {
         const tag = document.createElement("script");
         tag.src = "https://www.youtube.com/iframe_api";
         tag.addEventListener("error", () => {
-            // Allow a later tap to try again (e.g. after reconnecting)
             tag.remove();
             apiPromise = null;
             resolve(null);
@@ -340,7 +313,7 @@ async function playVideo(ep) {
         return;
     }
 
-    // Another episode was chosen while the API was loading: that request wins
+    // another episode was chosen while the api was loading
     if (episodesData[currentIndex] !== ep) return;
 
     if (player) {
@@ -385,14 +358,14 @@ function handlePlayerStateChange(event) {
         syncProgress();
     }
 
-    // Queue behaviour: continue with the next episode, stop after the last one
+    // continue with the next episode, stop after the last one
     if (state === YT_STATE.ENDED && currentIndex < episodesData.length - 1) {
         loadEpisode(currentIndex + 1);
     }
 }
 
 function setPlayingUI(isPlaying) {
-    playToggle.querySelector("i").className = isPlaying ? "fa-solid fa-pause" : "fa-solid fa-play";
+    playToggle.querySelector(".icon").textContent = isPlaying ? "pause" : "play_arrow";
     playToggle.title = isPlaying ? "Pause" : "Play";
     playToggle.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
 }
@@ -441,17 +414,17 @@ function togglePlayback() {
     }
 }
 
-// Switches the episode everywhere (view, bar, video) without opening or closing the view
+// switches the episode everywhere without opening or closing the view
 function loadEpisode(index) {
     currentIndex = index;
     const ep = episodesData[index];
 
-    // Keep the address in sync if the view is open (e.g. when an episode auto-advances)
     if (viewOpen) {
         history.replaceState({ view: "episode" }, "", `#episode=${ep.id}`);
     }
 
     renderEpisodeView(ep);
+    if (viewOpen) scrollEpisodeToTop();
 
     document.getElementById("player-title").textContent = ep.title;
     document.getElementById("player-speaker").textContent = ep.speaker;
@@ -464,7 +437,7 @@ function loadEpisode(index) {
     playVideo(ep);
 }
 
-document.getElementById("main-play-toggle").addEventListener("click", togglePlayback);
+playToggle.addEventListener("click", togglePlayback);
 
 document.getElementById("next-btn").addEventListener("click", () => {
     loadEpisode((currentIndex + 1) % episodesData.length);
@@ -474,22 +447,24 @@ document.getElementById("prev-btn").addEventListener("click", () => {
     loadEpisode((currentIndex - 1 + episodesData.length) % episodesData.length);
 });
 
-// =========================================================
-// 8. Episode View (page on phones, dialog on desktop)
-// =========================================================
-const desktopQuery = window.matchMedia("(min-width: 721px)");
 let viewOpen = false;
 let lastFocused = null;
+let homeScroll = 0;
 
 function renderEpisodeView(ep) {
     document.getElementById("ev-title").textContent = ep.title;
     document.getElementById("ev-desc").textContent = ep.description;
     document.getElementById("ev-meta").textContent = `${ep.speaker} • ${formatLongDuration(ep.durationSeconds)}`;
     renderNextList();
-    episodeView.scrollTop = 0;
 }
 
-// Every other episode, starting with the one after the current one
+// the page scrolls itself on phones and inside the main panel on desktop
+function scrollEpisodeToTop() {
+    episodeView.scrollTop = 0;
+    mainContent.scrollTop = 0;
+}
+
+// every other episode, starting with the one after the current one
 function renderNextList() {
     const list = document.getElementById("ev-next");
     list.textContent = "";
@@ -528,9 +503,11 @@ function showEpisodeView() {
     if (viewOpen) return;
     viewOpen = true;
     lastFocused = document.activeElement;
+    homeScroll = mainContent.scrollTop;
     episodeView.classList.remove("is-away");
     document.body.classList.add("episode-open");
-    document.getElementById("ev-back").focus({ preventScroll: true });
+    scrollEpisodeToTop();
+    episodeView.focus({ preventScroll: true });
 }
 
 function hideEpisodeView() {
@@ -538,6 +515,7 @@ function hideEpisodeView() {
     viewOpen = false;
     episodeView.classList.add("is-away");
     document.body.classList.remove("episode-open");
+    mainContent.scrollTop = homeScroll;
 
     if (lastFocused && document.contains(lastFocused)) {
         lastFocused.focus({ preventScroll: true });
@@ -545,13 +523,13 @@ function hideEpisodeView() {
     lastFocused = null;
 }
 
-// Opens an episode and shows its view. Opening the one that is already loaded does not restart it.
+// opening the episode that is already loaded does not restart it
 function openEpisode(index) {
     if (index === -1) return;
     if (index !== currentIndex) loadEpisode(index);
 
     if (!viewOpen) {
-        // A history entry lets the phone's Back button close the page instead of leaving the site
+        // the history entry lets the phone's back button close the page
         history.pushState({ view: "episode" }, "", `#episode=${episodesData[index].id}`);
         showEpisodeView();
     }
@@ -563,7 +541,6 @@ function closeEpisodeView() {
     if (history.state && history.state.view === "episode") history.back();
 }
 
-// Back/Forward buttons
 window.addEventListener("popstate", () => {
     if (history.state && history.state.view === "episode") {
         const idx = episodeIndexFromHash();
@@ -575,12 +552,12 @@ window.addEventListener("popstate", () => {
     }
 });
 
-// A shared link (index.html#episode=ep3) opens that episode on load
+// a shared link (index.html#episode=ep3) opens that episode on load
 function openFromHash() {
     const idx = episodeIndexFromHash();
     if (idx === -1) return;
 
-    // Clean entry underneath, so Back closes the view instead of leaving the app
+    // clean entry underneath, so back closes the view instead of leaving the app
     history.replaceState(null, "", location.pathname + location.search);
     openEpisode(idx);
 }
@@ -589,12 +566,6 @@ document.getElementById("ev-back").addEventListener("click", closeEpisodeView);
 document.getElementById("reopen-embed-btn").addEventListener("click", () => openEpisode(currentIndex));
 document.getElementById("now-playing").addEventListener("click", () => openEpisode(currentIndex));
 
-// Clicking the dimmed backdrop closes the dialog (desktop only; on phones the view is a full page)
-episodeView.addEventListener("click", (event) => {
-    if (event.target === episodeView && desktopQuery.matches) closeEpisodeView();
-});
-
-// ---------- Toast ----------
 let toastTimer = null;
 
 function showToast(message) {
@@ -604,11 +575,11 @@ function showToast(message) {
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3000);
 }
 
-// ---------- Save (heart) ----------
 function isSaved(ep) {
     return savedEpisodes.some((item) => item.id === ep.id);
 }
 
+// the heart is one icon; saving just switches its fill axis
 function syncHeartButtons() {
     const ep = episodesData[currentIndex];
     const saved = ep ? isSaved(ep) : false;
@@ -617,7 +588,7 @@ function syncHeartButtons() {
         btn.classList.toggle("is-saved", saved);
         btn.setAttribute("aria-pressed", String(saved));
         btn.setAttribute("aria-label", saved ? "Remove from Your Library" : "Save to Your Library");
-        btn.querySelector("i").className = saved ? "fa-solid fa-heart" : "fa-regular fa-heart";
+        btn.querySelector(".icon").classList.toggle("fill", saved);
     });
 }
 
@@ -641,7 +612,6 @@ function toggleCurrentSaved() {
 evHeart.addEventListener("click", toggleCurrentSaved);
 barHeart.addEventListener("click", toggleCurrentSaved);
 
-// ---------- Share ----------
 async function shareEpisode() {
     const ep = episodesData[currentIndex];
     if (!ep) return;
@@ -659,9 +629,6 @@ async function shareEpisode() {
 
 document.getElementById("ev-share").addEventListener("click", shareEpisode);
 
-// =========================================================
-// 9. Library (saved episodes)
-// =========================================================
 function renderSavedList() {
     const listEl = document.getElementById("saved-list");
     listEl.innerHTML = "";
@@ -676,12 +643,9 @@ function renderSavedList() {
     });
 }
 
-// =========================================================
-// 10. Mobile Tab Bar (Home / Search / Your Library)
-// =========================================================
 const tabButtons = document.querySelectorAll(".tabbar .tab");
 
-// CSS reads body[data-view] to decide what a phone shows (no effect on desktop)
+// css reads body[data-view] to decide what a phone shows
 function setView(view) {
     document.body.dataset.view = view;
 
@@ -707,9 +671,19 @@ tabButtons.forEach((tab) => {
     });
 });
 
-// =========================================================
-// 11. Profile Menu (dropdown on desktop, full screen on phones)
-// =========================================================
+// the logo is a link, but reloading the page would stop the audio
+function goHome() {
+    closeEpisodeView();
+    resetView();
+    setView("home");
+}
+
+document.getElementById("reset-home-btn").addEventListener("click", goHome);
+document.querySelector(".brand-logo").addEventListener("click", (event) => {
+    event.preventDefault();
+    goHome();
+});
+
 const profileBtn = document.getElementById("profile-btn");
 const profileMenu = document.getElementById("profile-menu");
 const logoutBtn = document.getElementById("logout-btn");
@@ -736,7 +710,7 @@ document.addEventListener("click", (event) => {
     setProfileMenu(false);
 });
 
-// Escape closes whichever layer is on top: the profile menu first, then the episode view
+// escape closes the profile menu first, then the episode view
 document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
 
@@ -751,7 +725,6 @@ document.addEventListener("keydown", (event) => {
 logoutBtn.addEventListener("click", async () => {
     logoutBtn.disabled = true;
     try {
-        // The auth watcher below sends us to login.html once this completes.
         await signOutUser();
     } catch (error) {
         console.error("Sign-out failed:", error);
@@ -759,12 +732,11 @@ logoutBtn.addEventListener("click", async () => {
     }
 });
 
-// Google serves profile photos sized by a "=s96-c" suffix; ask for the size we need
+// photo urls end in "=s96-c"; request the size we need
 function sizedPhoto(url, size) {
     return url.replace(/=s\d+-c$/, `=s${size}-c`);
 }
 
-// Shows the Google photo, or the user's initial if there is no photo or it fails to load
 function fillAvatar(container, user, size) {
     const initial = (user.displayName || user.email || "?").trim().charAt(0).toUpperCase();
     container.textContent = "";
@@ -776,7 +748,7 @@ function fillAvatar(container, user, size) {
 
     const img = document.createElement("img");
     img.alt = "";
-    // Google's image host can refuse requests that carry a referrer
+    // the image host can refuse requests that carry a referrer
     img.referrerPolicy = "no-referrer";
     img.src = sizedPhoto(user.photoURL, size);
     img.addEventListener("error", () => {
@@ -791,7 +763,6 @@ function renderProfile(user) {
     fillAvatar(document.getElementById("profile-avatar"), user, 96);
     fillAvatar(document.getElementById("menu-avatar"), user, 192);
 
-    // textContent (not innerHTML) so a display name can never inject markup
     document.getElementById("menu-name").textContent = name;
     document.getElementById("menu-email").textContent = user.email;
 
@@ -799,18 +770,15 @@ function renderProfile(user) {
     profileBtn.setAttribute("aria-label", `Account menu for ${name}`);
 }
 
-// =========================================================
-// 12. Auth Gate and Startup
-// =========================================================
 const PENDING_HASH_KEY = "justify:pending-hash";
 let appStarted = false;
 
-// A shared link opened while logged out: remember the episode across the login redirect
+// a shared link opened while logged out survives the login redirect
 function stashPendingHash() {
     try {
         if (location.hash) sessionStorage.setItem(PENDING_HASH_KEY, location.hash);
     } catch {
-        // sessionStorage can be unavailable (private mode); the link just won't survive the login
+        // storage can be unavailable in private mode
     }
 }
 
@@ -821,7 +789,7 @@ function restorePendingHash() {
         sessionStorage.removeItem(PENDING_HASH_KEY);
         history.replaceState(null, "", location.pathname + location.search + pending);
     } catch {
-        // Same as above: nothing to restore
+        // nothing to restore
     }
 }
 
@@ -831,14 +799,14 @@ function initApp() {
     syncArrowVisibility(episodesGrid, episodesPrevBtn);
     syncArrowVisibility(membersGrid, membersPrevBtn);
 
-    // Start fetching the player script now so the first tap feels instant
+    // fetch the player script early so the first tap feels instant
     loadYouTubeApi();
 
     restorePendingHash();
     openFromHash();
 }
 
-// Only a signed-in, verified @cvsu.edu.ph account may see the app.
+// only a signed-in, verified @cvsu.edu.ph account may see the app
 watchAuth(async (user) => {
     if (!user) {
         stashPendingHash();
@@ -847,7 +815,7 @@ watchAuth(async (user) => {
     }
 
     if (!isAllowedUser(user)) {
-        // Signing out fires this watcher again with user = null, which redirects.
+        // signing out fires this watcher again with user = null, which redirects
         await signOutUser();
         return;
     }
