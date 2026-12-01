@@ -6,6 +6,7 @@ const state = {
     savedEpisodes: [],
     user: null,
     isPlaying: false,
+    searchQuery: "",
 };
 
 const subscribers = new Map(); // key -> Set<callback>

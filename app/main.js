@@ -18,7 +18,7 @@ import {
 } from "../components/player-bar/player-bar.js";
 import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
-import { setupHomeView, showResults, animateResults } from "../views/home/home.js";
+import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
 import {
     getVideoContainer,
     hideEpisodeView,
@@ -173,6 +173,7 @@ async function shareEpisode() {
 // ---------- navigation and search ----------
 
 function resetHome() {
+    setState({ searchQuery: "" });
     resetSearchBox();
     showResults();
     animateResults();
@@ -180,8 +181,8 @@ function resetHome() {
 
 function search(query) {
     closeEpisodeView();
-    showResults(query);
-    animateResults();
+    setState({ searchQuery: query });
+    navigate("#/search");
 }
 
 function goHome() {
@@ -194,11 +195,12 @@ function goHome() {
 function selectTab(view) {
     closeEpisodeView();
     if (view === "home") {
-        resetHome();
         navigate("#/");
+    } else if (view === "search") {
+        navigate("#/search");
+    } else if (view === "library") {
+        navigate("#/library");
     }
-    setActiveTab(view);
-    if (view === "search") focusSearchBox();
 }
 
 // ---------- startup ----------
@@ -276,6 +278,21 @@ function initApp() {
         // the video container stays inside the episode view; hiding the view is enough
         setActiveTab("home");
         resetHome();
+    });
+
+    addRoute("/search", () => {
+        hideEpisodeView();
+        setActiveTab("search");
+        const query = getState().searchQuery || "";
+        showResults(query);
+        animateResults();
+        focusSearchBox();
+    });
+
+    addRoute("/library", () => {
+        hideEpisodeView();
+        setActiveTab("library");
+        showLibrary();
     });
 
     addRoute("/episode/:id", (params) => {
