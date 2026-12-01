@@ -117,3 +117,10 @@ body[data-view="catalog"] .search-view {
         transition: none;
     }
 }
+
+/* Keep the episode page as the active content view when opened from Show All. */
+@media (min-width: 721px) {
+    body.episode-open .catalog-view {
+        display: none;
+    }
+}
