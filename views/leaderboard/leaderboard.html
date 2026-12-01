@@ -1,0 +1,52 @@
+<section class="leaderboard-view" aria-labelledby="leaderboard-title">
+    <header class="feature-page-header">
+        <button type="button" class="feature-back" id="leaderboard-back" aria-label="Back to Justify">
+            <span class="icon" aria-hidden="true">arrow_back</span>
+        </button>
+        <div>
+            <p class="feature-eyebrow">JUSTIFY QUIZ</p>
+            <h1 id="leaderboard-title">Leaderboard</h1>
+        </div>
+    </header>
+
+    <div class="leaderboard-intro">
+        <div>
+            <span class="leaderboard-season"><span class="icon" aria-hidden="true">emoji_events</span> Current standings</span>
+            <h2>Knowledge looks good on you.</h2>
+            <p>See how your quiz score stacks up with the Justify community.</p>
+        </div>
+        <div class="leaderboard-stat" aria-live="polite">
+            <strong id="leaderboard-participant-count">—</strong>
+            <span>shown</span>
+        </div>
+    </div>
+
+    <section class="leaderboard-panel" aria-label="Top quiz scores">
+        <div class="leaderboard-panel-heading">
+            <div>
+                <p class="feature-eyebrow">THE TOP THREE</p>
+                <h2>Hall of thinkers</h2>
+            </div>
+            <span class="leaderboard-live-label"><span></span> Quiz scores</span>
+        </div>
+        <div class="leaderboard-podium" id="leaderboard-podium" aria-live="polite">
+            <p class="leaderboard-status">Loading the standings…</p>
+        </div>
+    </section>
+
+    <section class="leaderboard-rankings" aria-label="Full leaderboard">
+        <div class="leaderboard-rankings-heading">
+            <h2>All rankings</h2>
+            <span id="leaderboard-your-rank"></span>
+        </div>
+        <div class="leaderboard-table-head" aria-hidden="true">
+            <span>Rank / student</span>
+            <span>Correct</span>
+            <span>Points</span>
+        </div>
+        <ol class="leaderboard-list" id="leaderboard-list">
+            <li class="leaderboard-status">Fetching scores…</li>
+        </ol>
+    </section>
+    <p class="leaderboard-footnote">Standings are based on submitted Justify quiz scores.</p>
+</section>

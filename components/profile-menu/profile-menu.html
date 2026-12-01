@@ -1,18 +1,27 @@
-<div id="profile-menu" class="profile-menu hidden">
+<div id="profile-menu" class="profile-menu hidden" role="dialog" aria-label="Account menu">
     <button type="button" class="menu-close" id="profile-close" aria-label="Close menu">
         <span class="icon" aria-hidden="true">close</span>
     </button>
 
-    <div class="menu-user">
-        <span class="avatar" id="menu-avatar"></span>
-        <div class="menu-user-text">
-            <strong id="menu-name"></strong>
-            <span id="menu-email"></span>
-        </div>
-    </div>
-
-    <button type="button" class="menu-item" id="logout-btn">
-        <span class="icon" aria-hidden="true">logout</span>
-        <span>Log out</span>
-    </button>
+    <nav class="menu-links" aria-label="Account navigation">
+        <button type="button" class="menu-item" id="leaderboard-menu-btn">
+            <span class="icon" aria-hidden="true">leaderboard</span>
+            <span>Leaderboard</span>
+            <span class="menu-item-arrow icon" aria-hidden="true">arrow_forward</span>
+        </button>
+        <button type="button" class="menu-item" id="flashcards-menu-btn">
+            <span class="icon" aria-hidden="true">style</span>
+            <span>Flashcards</span>
+            <span class="menu-item-arrow icon" aria-hidden="true">arrow_forward</span>
+        </button>
+        <button type="button" class="menu-item menu-about" id="about-menu-btn">
+            <span class="icon" aria-hidden="true">info</span>
+            <span>About</span>
+            <span class="menu-item-arrow icon" aria-hidden="true">arrow_forward</span>
+        </button>
+        <button type="button" class="menu-item menu-logout" id="logout-btn">
+            <span class="icon" aria-hidden="true">logout</span>
+            <span>Logout</span>
+        </button>
+    </nav>
 </div>

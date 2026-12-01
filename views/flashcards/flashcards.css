@@ -1,0 +1,390 @@
+.flashcards-view {
+    display: none;
+    min-height: 100%;
+    padding: 8px 0 30px;
+    color: var(--white-smoke);
+}
+
+body[data-view="flashcards"] .flashcards-view { display: block; }
+body[data-view="flashcards"] .home-view,
+body[data-view="flashcards"] .search-view,
+body[data-view="flashcards"] .catalog-view,
+body[data-view="flashcards"] .profile-view,
+body[data-view="flashcards"] .leaderboard-view,
+body[data-view="flashcards"] .about-view { display: none; }
+
+.flashcards-hero {
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 26px;
+    overflow: hidden;
+    position: relative;
+    padding: 25px 34px;
+    border-radius: 19px;
+    background:
+        radial-gradient(circle at 78% 26%, rgba(255, 255, 255, 0.2), transparent 24%),
+        linear-gradient(122deg, #4d3192 0%, #6945b3 48%, #a14a9f 100%);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 17px 34px rgba(0, 0, 0, 0.23);
+}
+
+.flashcards-hero-copy { position: relative; z-index: 2; max-width: 610px; }
+
+.flashcards-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 15px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+}
+
+.flashcards-tag .icon { font-size: 17px; }
+
+.flashcards-hero h2 {
+    font-size: clamp(1.8rem, 1.4rem + 2vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.05em;
+}
+
+.flashcards-hero h2 span { color: #f8d97e; }
+
+.flashcards-hero p {
+    max-width: 46ch;
+    margin-top: 12px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.flashcards-hero-art {
+    width: 205px;
+    height: 176px;
+    flex: 0 0 205px;
+    position: relative;
+    margin-right: 20px;
+    transform: rotate(-4deg);
+}
+
+.flash-art-card {
+    position: absolute;
+    top: 12px;
+    left: 38px;
+    width: 120px;
+    height: 158px;
+    border-radius: 15px;
+    box-shadow: 0 12px 26px rgba(22, 14, 48, 0.28);
+}
+
+.flash-art-card--back {
+    transform: rotate(17deg) translate(26px, -5px);
+    background: #f4bd6b;
+}
+
+.flash-art-card--middle {
+    transform: rotate(-13deg) translate(-18px, 4px);
+    background: #a4dfd1;
+}
+
+.flash-art-card--front {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 16px 13px;
+    transform: rotate(1deg);
+    color: #251b34;
+    background: #fff3d7;
+}
+
+.flash-art-card--front .icon { color: #6d47a9; font-size: 26px; }
+.flash-art-card--front strong { font-size: 0.9rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.05em; }
+.flash-art-card--front small { font-size: 0.52rem; font-weight: 900; letter-spacing: 0.16em; }
+
+.flashcards-workspace {
+    max-width: 860px;
+    margin: 27px auto 0;
+    padding: 22px 24px 24px;
+    border-radius: 19px;
+    background: #171d21;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.19);
+}
+
+.flashcards-toolbar,
+.flashcards-progress-copy,
+.flashcards-actions,
+.flashcards-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.flashcards-progress-copy { flex: 1; }
+.flashcards-progress-copy span {
+    color: #c9b7fa;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.09em;
+}
+.flashcards-progress-copy strong {
+    color: rgba(242, 244, 243, 0.64);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.flashcards-shuffle {
+    height: 37px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+    color: rgba(242, 244, 243, 0.86);
+    background: rgba(255, 255, 255, 0.045);
+    font-size: 0.77rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.flashcards-shuffle:hover { background: rgba(255, 255, 255, 0.1); }
+.flashcards-shuffle .icon { font-size: 18px; }
+
+.flashcards-progress-track {
+    width: 100%;
+    height: 8px;
+    margin-top: 12px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+}
+.flashcards-progress-track span {
+    display: block;
+    width: 10%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #bca5fa, #f1cb71);
+    transition: width 0.3s ease;
+}
+
+.flashcards-study-area { padding-top: 20px; }
+
+.flashcard-card {
+    width: 100%;
+    min-height: 280px;
+    display: block;
+    padding: 0;
+    border: 0;
+    border-radius: 17px;
+    background: transparent;
+    color: #20192b;
+    perspective: 1100px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.flashcard-card-inner {
+    min-height: 280px;
+    position: relative;
+    display: block;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+.flashcard-card.is-flipped .flashcard-card-inner { transform: rotateY(180deg); }
+
+.flashcard-face {
+    position: absolute;
+    inset: 0;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px clamp(20px, 5vw, 60px);
+    border-radius: 17px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    text-align: center;
+}
+
+.flashcard-front {
+    background:
+        radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.55), transparent 25%),
+        #f4ebff;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.flashcard-back {
+    transform: rotateY(180deg);
+    background:
+        radial-gradient(circle at 95% 0%, rgba(255, 255, 255, 0.4), transparent 25%),
+        #e1f4ed;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.flashcard-face-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 20px;
+    color: #6844a4;
+    font-size: 0.7rem;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+}
+.flashcard-face-label .icon { font-size: 17px; }
+.flashcard-back .flashcard-face-label { color: #28735f; }
+
+.flashcard-face > strong {
+    max-width: 44ch;
+    color: #241d31;
+    font-size: clamp(1.15rem, 1rem + 1vw, 1.7rem);
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+}
+
+.flashcard-back > strong { color: #164b3d; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.95rem); }
+
+.flashcard-explanation {
+    max-width: 58ch;
+    margin-top: 12px;
+    color: rgba(22, 75, 61, 0.82);
+    font-size: 0.86rem;
+    line-height: 1.55;
+}
+
+.flashcard-flip-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 24px;
+    color: rgba(36, 29, 49, 0.59);
+    font-size: 0.73rem;
+    font-weight: 700;
+}
+.flashcard-flip-hint .icon { font-size: 17px; }
+
+.flashcards-actions { justify-content: center; gap: 10px; padding: 19px 0 14px; }
+.flashcards-action {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 17px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
+}
+.flashcards-action:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.flashcards-action .icon { font-size: 18px; }
+.flashcards-action--review {
+    color: #e8dcff;
+    border-color: rgba(189, 166, 250, 0.24);
+    background: rgba(124, 88, 184, 0.17);
+}
+.flashcards-action--known {
+    color: #15241f;
+    background: #9fe0c6;
+}
+.flashcards-action--known.is-marked { box-shadow: inset 0 0 0 2px #3c9b79; }
+
+.flashcards-stepper {
+    padding-top: 13px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.flashcards-stepper button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: none;
+    color: rgba(242, 244, 243, 0.78);
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.flashcards-stepper button:hover:not(:disabled) { color: #c9b7fa; }
+.flashcards-stepper button:disabled { opacity: 0.28; cursor: default; }
+.flashcards-stepper .icon { font-size: 20px; }
+
+.flashcards-complete {
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+.flashcards-complete-icon {
+    width: 68px;
+    height: 68px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 15px;
+    border-radius: 22px;
+    background: linear-gradient(140deg, #f7d982, #f2a86d);
+    color: #38234f;
+}
+.flashcards-complete-icon .icon { font-size: 34px; }
+.flashcards-complete h2 { margin-top: 8px; font-size: 2rem; font-weight: 900; letter-spacing: -0.05em; }
+.flashcards-complete p:not(.feature-eyebrow) { margin: 10px 0 19px; color: rgba(242, 244, 243, 0.7); font-size: 0.88rem; }
+.flashcards-complete p strong { color: #a8e4ca; }
+
+.flashcards-session-note {
+    max-width: 860px;
+    margin: 12px auto 0;
+    color: rgba(242, 244, 243, 0.42);
+    font-size: 0.7rem;
+    text-align: right;
+}
+
+@media (max-width: 720px) {
+    .flashcards-view {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 18px 14px 28px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, var(--jet-black) 0%, var(--surface-dark) 42%);
+        animation: mainStageRise 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
+    }
+    .flashcards-hero { min-height: 190px; padding: 20px; }
+    .flashcards-hero-art { width: 112px; height: 140px; flex-basis: 112px; margin-right: 0; transform: scale(0.78) rotate(-4deg); transform-origin: center right; }
+    .flash-art-card { left: 10px; width: 96px; height: 130px; }
+    .flash-art-card--back { transform: rotate(17deg) translate(20px, -5px); }
+    .flash-art-card--middle { transform: rotate(-13deg) translate(-12px, 4px); }
+    .flash-art-card--front { padding: 12px 10px; }
+    .flash-art-card--front strong { font-size: 0.75rem; }
+    .flashcards-hero p { font-size: 0.78rem; }
+    .flashcards-workspace { margin-top: 18px; padding: 16px 13px 17px; }
+    .flashcards-progress-copy { align-items: flex-start; flex-direction: column; gap: 3px; }
+    .flashcard-card, .flashcard-card-inner, .flashcard-face { min-height: 300px; }
+    .flashcards-actions { flex-wrap: wrap; }
+    .flashcards-action { flex: 1 1 130px; padding-inline: 10px; }
+}
+
+@media (max-width: 390px) {
+    .flashcards-hero-art { display: none; }
+    .flashcards-hero { min-height: 175px; }
+    .flashcards-hero h2 { font-size: 1.85rem; }
+    .flashcards-progress-copy span { font-size: 0.62rem; }
+    .flashcards-progress-copy strong { font-size: 0.68rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flashcards-view,
+    .flashcards-action,
+    .flashcard-card-inner,
+    .flashcards-progress-track span { animation: none; transition: none; }
+}

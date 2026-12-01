@@ -1,25 +1,43 @@
-// the account menu, plus the avatar button in the top bar that opens it
 import { fillAvatar } from "../avatar/avatar.js";
 
+// The account menu and the avatar button in the top bar that opens it.
 let profileBtn = null;
 let profileMenu = null;
 
 function isOpen() {
-    return !profileMenu.classList.contains("hidden");
+    return profileMenu && !profileMenu.classList.contains("hidden");
 }
 
 function setOpen(open) {
     profileMenu.classList.toggle("hidden", !open);
     profileBtn.setAttribute("aria-expanded", String(open));
+    if (open) {
+        const firstItem = profileMenu.querySelector(".menu-item");
+        firstItem?.focus({ preventScroll: true });
+    }
 }
 
-export function setupProfileMenu({ onLogout }) {
+function navigateFromMenu(callback) {
+    closeProfileMenu(false);
+    callback?.();
+}
+
+export function setupProfileMenu({ onLogout, onLeaderboard, onFlashcards, onAbout }) {
     profileBtn = document.getElementById("profile-btn");
     profileMenu = document.getElementById("profile-menu");
-    const logoutBtn = document.getElementById("logout-btn");
 
     profileBtn.addEventListener("click", () => setOpen(!isOpen()));
     document.getElementById("profile-close").addEventListener("click", closeProfileMenu);
+
+    document.getElementById("leaderboard-menu-btn").addEventListener("click", () =>
+        navigateFromMenu(onLeaderboard)
+    );
+    document.getElementById("flashcards-menu-btn").addEventListener("click", () =>
+        navigateFromMenu(onFlashcards)
+    );
+    document.getElementById("about-menu-btn").addEventListener("click", () =>
+        navigateFromMenu(onAbout)
+    );
 
     document.addEventListener("click", (event) => {
         if (!isOpen()) return;
@@ -27,6 +45,7 @@ export function setupProfileMenu({ onLogout }) {
         setOpen(false);
     });
 
+    const logoutBtn = document.getElementById("logout-btn");
     logoutBtn.addEventListener("click", async () => {
         logoutBtn.disabled = true;
         try {
@@ -38,7 +57,7 @@ export function setupProfileMenu({ onLogout }) {
     });
 }
 
-// closes the menu and returns focus to its button; false if it wasn't open
+// Closes the menu and returns focus to its button; false if it wasn't open.
 export function closeProfileMenu(restoreFocus = true) {
     if (!isOpen()) return false;
     setOpen(false);
@@ -48,13 +67,7 @@ export function closeProfileMenu(restoreFocus = true) {
 
 export function renderProfile(user) {
     const name = user.displayName || user.email;
-
     fillAvatar(document.getElementById("profile-avatar"), user, 96);
-    fillAvatar(document.getElementById("menu-avatar"), user, 192);
-
-    document.getElementById("menu-name").textContent = name;
-    document.getElementById("menu-email").textContent = user.email;
-    document.getElementById("logout-btn").disabled = false;
 
     profileBtn.title = name;
     profileBtn.setAttribute("aria-label", `Account menu for ${name}`);

@@ -23,6 +23,9 @@ import { setupHomeView, showResults, showLibrary, animateResults } from "../view
 import { setupSearchView, showSearchResults } from "../views/search/search.js";
 import { setupCatalogView, showCatalog } from "../views/catalog/catalog.js";
 import { setupProfileView, showProfile } from "../views/profile/profile.js";
+import { setupLeaderboardView, showLeaderboardView } from "../views/leaderboard/leaderboard.js";
+import { setupFlashcardsView, showFlashcardsView } from "../views/flashcards/flashcards.js";
+import { setupAboutView, showAboutView } from "../views/about/about.js";
 import { setupQuizView, showQuizView, hideQuizView, isQuizNavigationLocked } from "../views/quiz/quiz.js";
 import {
     getVideoContainer,
@@ -256,7 +259,12 @@ function blockRouteWhileQuizIsActive() {
 function setupComponents() {
     setupTopbar({ onHome: goHome, onQuiz: () => navigate("#/quiz") });
     setupSearchBox({ onSearch: search, onClear: resetHome });
-    setupProfileMenu({ onLogout: handleLogout });
+    setupProfileMenu({
+        onLogout: handleLogout,
+        onLeaderboard: () => navigate("#/leaderboard"),
+        onFlashcards: () => navigate("#/flashcards"),
+        onAbout: () => navigate("#/about")
+    });
     setupTabbar({ onSelect: selectTab });
 
     setupHomeView({
@@ -282,6 +290,15 @@ function setupComponents() {
     setupProfileView({
         onBack: returnFromProfile,
         onSelectEpisode: selectEpisode
+    });
+
+    setupLeaderboardView({ onBack: goHome });
+    setupFlashcardsView({ onBack: goHome });
+    setupAboutView({
+        onBack: goHome,
+        onEpisodes: () => navigate("#/episodes"),
+        onFigures: () => navigate("#/figures"),
+        onFlashcards: () => navigate("#/flashcards")
     });
 
     setupQuizView({
@@ -475,6 +492,7 @@ function initApp() {
 
     addRoute("/", () => {
         if (blockRouteWhileQuizIsActive()) return;
+        document.title = "Justify";
         hideEpisodeView();
         hideQuizView();
         setActiveTab("home");
@@ -483,6 +501,7 @@ function initApp() {
 
     addRoute("/search", () => {
         if (blockRouteWhileQuizIsActive()) return;
+        document.title = "Search — Justify";
         hideEpisodeView();
         hideQuizView();
         setActiveTab("search");
@@ -493,6 +512,7 @@ function initApp() {
 
     addRoute("/episodes", () => {
         if (blockRouteWhileQuizIsActive()) return;
+        document.title = "Trending episodes — Justify";
         hideEpisodeView();
         hideQuizView();
         setActiveTab("home");
@@ -501,6 +521,7 @@ function initApp() {
 
     addRoute("/members", () => {
         if (blockRouteWhileQuizIsActive()) return;
+        document.title = "Group 1 — Justify";
         hideEpisodeView();
         hideQuizView();
         setActiveTab("home");
@@ -509,6 +530,7 @@ function initApp() {
 
     addRoute("/figures", () => {
         if (blockRouteWhileQuizIsActive()) return;
+        document.title = "Historical figures — Justify";
         hideEpisodeView();
         hideQuizView();
         setActiveTab("home");
@@ -517,6 +539,36 @@ function initApp() {
 
     addRoute("/member/:id", (params) => showProfileRoute("member", params.id));
     addRoute("/figure/:id", (params) => showProfileRoute("figure", params.id));
+
+    addRoute("/leaderboard", () => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        closeProfileMenu(false);
+        setActiveTab("home");
+        document.title = "Leaderboard — Justify";
+        showLeaderboardView();
+    });
+
+    addRoute("/flashcards", () => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        closeProfileMenu(false);
+        setActiveTab("home");
+        document.title = "Flashcards — Justify";
+        showFlashcardsView();
+    });
+
+    addRoute("/about", () => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        closeProfileMenu(false);
+        setActiveTab("home");
+        document.title = "About — Justify";
+        showAboutView();
+    });
 
     addRoute("/library", () => {
         if (blockRouteWhileQuizIsActive()) return;

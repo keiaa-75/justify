@@ -1,94 +1,72 @@
 .menu-item:focus-visible,
 .menu-close:focus-visible {
     outline: 2px solid var(--dusty-taupe);
-    outline-offset: 2px;
+    outline-offset: 3px;
 }
 
-/* lives at body level so the animated top bar never traps it */
+/* The menu is attached to the viewport, not the animated top bar. */
 .profile-menu {
-    --icon-size: 22px;
+    --icon-size: 21px;
     position: fixed;
     top: 64px;
     right: 18px;
-    width: 280px;
+    width: 320px;
     max-width: calc(100vw - 24px);
-    background: var(--jet-black);
-    border: 1px solid var(--stone-brown);
-    border-radius: 12px;
     padding: 10px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    color: var(--white-smoke);
+    background: #242424;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.58);
     z-index: 6000;
     animation: popIn 0.18s ease;
 }
 
 .menu-close {
-    --icon-size: 28px;
     display: none;
 }
 
-.menu-user {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 10px 14px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid rgba(242, 244, 243, 0.12);
-}
-
-.menu-user .avatar {
-    width: 56px;
-    height: 56px;
-    flex-shrink: 0;
-    font-size: 1.4rem;
-}
-
-.menu-user-text {
-    min-width: 0;
+.menu-links {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
-.menu-user-text strong {
-    font-size: 1rem;
-    font-weight: 700;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.menu-user-text span {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
 .menu-item {
     width: 100%;
+    min-height: 46px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 10px;
+    gap: 13px;
+    padding: 11px 12px;
     background: none;
     border: none;
-    border-radius: 8px;
+    border-radius: 7px;
     color: var(--white-smoke);
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 600;
     text-align: left;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.18s ease, color 0.18s ease;
 }
 
 .menu-item:hover {
-    background: rgba(242, 244, 243, 0.1);
+    background: rgba(255, 255, 255, 0.09);
 }
 
 .menu-item:disabled {
     opacity: 0.5;
     cursor: progress;
+}
+
+.menu-item-arrow {
+    margin-left: auto;
+    opacity: 0.52;
+    font-size: 18px;
+}
+
+.menu-logout {
+    margin-top: 2px;
 }
 
 @keyframes popIn {
@@ -104,14 +82,14 @@
 
 @media (max-width: 720px) {
     .profile-menu {
-        --icon-size: 30px;
+        --icon-size: 28px;
         inset: 0;
         width: auto;
         max-width: none;
+        padding: calc(76px + env(safe-area-inset-top, 0px)) 28px calc(28px + env(safe-area-inset-bottom, 0px));
+        background: #050505;
         border: none;
         border-radius: 0;
-        background: var(--black);
-        padding: calc(76px + env(safe-area-inset-top, 0px)) 28px 28px;
         box-shadow: none;
         overflow-y: auto;
         animation: none;
@@ -119,10 +97,10 @@
 
     .menu-close {
         position: absolute;
-        top: calc(14px + env(safe-area-inset-top, 0px));
+        top: calc(10px + env(safe-area-inset-top, 0px));
         right: 16px;
-        width: 44px;
-        height: 44px;
+        width: 46px;
+        height: 46px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -132,34 +110,40 @@
         cursor: pointer;
     }
 
-    .menu-user {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 14px;
-        padding: 0 0 24px;
-        margin-bottom: 8px;
-    }
-
-    .menu-user .avatar {
-        width: 72px;
-        height: 72px;
-        font-size: 1.8rem;
-    }
-
-    .menu-user-text strong {
-        font-size: 1.3rem;
+    .menu-links {
+        gap: 0;
     }
 
     .menu-item {
-        gap: 14px;
-        padding: 14px 0;
+        min-height: 54px;
+        padding: 11px 8px;
         border-radius: 0;
-        font-size: 1.6rem;
+        font-size: clamp(1.25rem, 5vw, 1.55rem);
         font-weight: 800;
+        letter-spacing: -0.035em;
     }
 
-    .menu-item:hover {
-        background: none;
+    .menu-item .icon {
+        display: none;
+    }
+
+    .menu-item-arrow {
+        display: none !important;
+    }
+
+    .menu-logout {
+        order: 3;
+        margin-top: 0;
+    }
+
+    .menu-about {
+        order: 4;
+        min-height: 58px;
+        margin-top: 12px;
+        padding-top: 23px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 1.08rem;
+        letter-spacing: -0.015em;
     }
 }
 
