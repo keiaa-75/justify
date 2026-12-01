@@ -1,0 +1,64 @@
+.app-layout {
+    display: flex;
+    flex: 1;
+    gap: 8px;
+    padding: 0 8px 8px;
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* the panel that holds either the home sections or the episode page */
+.main-content {
+    flex: 1;
+    min-width: 0;
+    background: linear-gradient(180deg, var(--jet-black) 0%, var(--surface-dark) 42%);
+    border-radius: 10px;
+    padding: 26px 24px;
+    overflow-y: auto;
+}
+
+@keyframes mainStageRise {
+    0% {
+        opacity: 0;
+        transform: translateY(38px) scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.main-content {
+    animation: mainStageRise 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
+}
+
+@media (max-width: 900px) {
+    .main-content {
+        padding: 22px 18px;
+    }
+}
+
+/* the tab bar switches views through body[data-view]; body.has-player and
+   body.episode-open decide when the mini player is visible */
+@media (max-width: 720px) {
+    .app-layout {
+        flex-direction: column;
+        gap: 0;
+        padding: 0 6px 6px;
+    }
+
+    body.has-player:not(.episode-open) .app-layout {
+        padding-bottom: 72px;
+    }
+
+    /* the panel's look moves to the home view, so the episode page can sit outside it */
+    .main-content {
+        display: contents;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-content {
+        animation: none;
+    }
+}

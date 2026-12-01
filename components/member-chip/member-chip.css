@@ -1,0 +1,54 @@
+.ev-member-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px 6px 6px;
+    background: rgba(10, 9, 8, 0.55);
+    border: 1px solid rgba(242, 244, 243, 0.1);
+    border-radius: 999px;
+    color: var(--white-smoke);
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.ev-member-chip:hover {
+    border-color: var(--dusty-taupe);
+    background: rgba(10, 9, 8, 0.85);
+    transform: translateY(-1px);
+}
+
+.ev-member-chip img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.ev-member-chip-fallback {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(169, 146, 125, 0.18);
+    color: var(--dusty-taupe);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ev-member-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.ev-member-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--white-smoke);
+}
+
+.ev-member-role {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}

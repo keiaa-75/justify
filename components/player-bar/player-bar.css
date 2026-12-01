@@ -1,0 +1,298 @@
+.control-buttons button:focus-visible {
+    outline: 2px solid var(--dusty-taupe);
+    outline-offset: 2px;
+}
+
+.player-bar {
+    height: 78px;
+    background: var(--black);
+    border-top: 1px solid rgba(94, 80, 63, 0.35);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.now-playing-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 28%;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.now-playing-info > div:not(.mini-cover) {
+    min-width: 0;
+}
+
+.mini-cover {
+    --icon-size: 24px;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: var(--jet-black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dusty-taupe);
+    overflow: hidden;
+}
+
+.mini-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.now-playing-info h4 {
+    font-size: 0.9rem;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.now-playing-info p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 44%;
+    gap: 7px;
+}
+
+.control-buttons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.control-buttons button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+.control-buttons button:hover {
+    color: var(--white-smoke);
+}
+
+#prev-btn,
+#next-btn {
+    --icon-size: 28px;
+}
+
+/* the heart only appears in the phone mini player */
+.bar-heart {
+    --icon-size: 26px;
+    display: none !important;
+}
+
+.control-buttons .bar-heart.is-saved {
+    color: var(--dusty-taupe);
+}
+
+.play-pause-main {
+    --icon-size: 26px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--white-smoke) !important;
+    color: var(--black) !important;
+}
+
+.progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 440px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--stone-brown);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: var(--dusty-taupe);
+    transition: width 0.25s linear;
+}
+
+.player-extra {
+    width: 28%;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.embed-pill-btn {
+    background: var(--jet-black);
+    border: 1px solid var(--stone-brown);
+    color: var(--white-smoke);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.embed-pill-btn:not(:disabled):hover {
+    border-color: var(--dusty-taupe);
+    background: var(--stone-brown);
+}
+
+.embed-pill-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+@keyframes playerSlideUp {
+    0% {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.player-bar {
+    animation: playerSlideUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+@media (max-width: 900px) {
+    .player-bar {
+        padding: 0 14px;
+    }
+
+    .now-playing-info {
+        width: 32%;
+    }
+
+    .player-extra {
+        width: 24%;
+    }
+}
+
+@media (max-width: 720px) {
+    .player-bar {
+        display: none;
+        position: fixed;
+        left: 8px;
+        right: 8px;
+        bottom: calc(var(--tabbar-h) + 8px);
+        z-index: 3000;
+        height: auto;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "info controls";
+        align-items: center;
+        gap: 8px;
+        padding: 8px 8px 11px;
+        border: none;
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--jet-black);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    body.has-player:not(.episode-open) .player-bar {
+        display: grid;
+    }
+
+    .now-playing-info {
+        grid-area: info;
+        width: auto;
+        gap: 10px;
+    }
+
+    .mini-cover {
+        width: 42px;
+        height: 42px;
+    }
+
+    .player-controls {
+        display: contents;
+    }
+
+    .control-buttons {
+        grid-area: controls;
+        gap: 4px;
+    }
+
+    #prev-btn,
+    #next-btn {
+        display: none;
+    }
+
+    .bar-heart {
+        display: flex !important;
+        width: 40px;
+        height: 40px;
+    }
+
+    .play-pause-main {
+        width: 40px;
+        height: 40px;
+    }
+
+    .progress-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: auto;
+        max-width: none;
+        gap: 0;
+    }
+
+    .progress-wrap span {
+        display: none;
+    }
+
+    .progress-bar {
+        height: 3px;
+        border-radius: 0;
+    }
+
+    .player-extra {
+        display: none;
+    }
+}
+
+@media (max-height: 500px) and (min-width: 721px) {
+    .player-bar {
+        height: 64px;
+    }
+
+    .mini-cover {
+        width: 42px;
+        height: 42px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .player-bar {
+        animation: none;
+    }
+}

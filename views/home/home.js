@@ -1,0 +1,51 @@
+// the two carousels: episodes and group members
+import { episodesData } from "../../data/episodes.js";
+import { membersData } from "../../data/members.js";
+import { setupCarousel } from "../../components/carousel/carousel.js";
+import { createEpisodeCard } from "../../components/episode-card/episode-card.js";
+import { createMemberCard } from "../../components/member-card/member-card.js";
+
+let episodeCarousel = null;
+let memberCarousel = null;
+let handlers = null;
+
+//   onSelectEpisode(episode)
+//   onSelectMember(member)
+//   onShowAll()
+export function setupHomeView(settings) {
+    handlers = settings;
+    episodeCarousel = setupCarousel(document.getElementById("episodes-grid").parentElement);
+    memberCarousel = setupCarousel(document.getElementById("members-grid").parentElement);
+
+    document.getElementById("show-all-episodes").addEventListener("click", handlers.onShowAll);
+    document.getElementById("show-all-members").addEventListener("click", handlers.onShowAll);
+}
+
+function renderEpisodes(list) {
+    document.getElementById("no-episodes-msg").classList.toggle("hidden", list.length > 0);
+    episodeCarousel.setCards(list.map((ep) => createEpisodeCard(ep, handlers.onSelectEpisode)));
+}
+
+function renderMembers(list) {
+    document.getElementById("no-members-msg").classList.toggle("hidden", list.length > 0);
+    memberCarousel.setCards(list.map((member) => createMemberCard(member, handlers.onSelectMember)));
+}
+
+// shows what matches the query; an empty query shows everything
+export function showResults(query = "") {
+    renderEpisodes(episodesData.filter(
+        (ep) =>
+            ep.title.toLowerCase().includes(query) ||
+            ep.speaker.toLowerCase().includes(query)
+    ));
+    renderMembers(membersData.filter(
+        (m) =>
+            m.name.toLowerCase().includes(query) ||
+            m.role.toLowerCase().includes(query)
+    ));
+}
+
+export function animateResults() {
+    episodeCarousel.animateCards();
+    memberCarousel.animateCards();
+}

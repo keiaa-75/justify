@@ -1,0 +1,41 @@
+<div class="home-view">
+    <section class="content-section">
+        <div class="section-header">
+            <h2>Trending episodes</h2>
+            <button class="show-all-btn" id="show-all-episodes">Show all</button>
+        </div>
+
+        <div class="carousel-wrapper">
+            <button type="button" class="carousel-arrow prev-arrow" id="episodes-prev" aria-label="Scroll episodes left">
+                <span class="icon" aria-hidden="true">chevron_left</span>
+            </button>
+            <div class="cards-track" id="episodes-grid"></div>
+            <button type="button" class="carousel-arrow next-arrow" id="episodes-next" aria-label="Scroll episodes right">
+                <span class="icon" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+        <p id="no-episodes-msg" class="empty-msg hidden">No episodes found.</p>
+    </section>
+
+    <section class="content-section">
+        <div class="section-header">
+            <h2>Group 1</h2>
+            <button class="show-all-btn" id="show-all-members">Show all</button>
+        </div>
+
+        <div class="carousel-wrapper">
+            <button type="button" class="carousel-arrow prev-arrow" id="members-prev" aria-label="Scroll members left">
+                <span class="icon" aria-hidden="true">chevron_left</span>
+            </button>
+            <div class="cards-track" id="members-grid"></div>
+            <button type="button" class="carousel-arrow next-arrow" id="members-next" aria-label="Scroll members right">
+                <span class="icon" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+        <p id="no-members-msg" class="empty-msg hidden">No group members found.</p>
+    </section>
+</div>
+
+<!-- the cards that fill the two carousels -->
+<div data-include="components/episode-card/episode-card.html"></div>
+<div data-include="components/member-card/member-card.html"></div>

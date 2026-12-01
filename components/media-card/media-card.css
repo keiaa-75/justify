@@ -1,0 +1,99 @@
+/* fixed card size so text length never resizes the image */
+.media-card {
+    flex: 0 0 var(--card-size);
+    min-width: var(--card-size);
+    max-width: var(--card-size);
+    overflow: hidden;
+    background: var(--surface-card);
+    padding: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.media-card:hover {
+    background: var(--surface-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(10, 9, 8, 0.5);
+}
+
+.cover-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 14px;
+    background: var(--black);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+.cover-wrapper img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.35s ease;
+}
+
+.media-card:hover .cover-wrapper img {
+    transform: scale(1.05);
+}
+
+.card-title {
+    font-size: 1.05rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--white-smoke);
+    margin-bottom: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.card-subtitle {
+    font-size: 0.88rem;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 900px) {
+    :root {
+        --card-size: 190px;
+    }
+}
+
+@media (max-width: 720px) {
+    :root {
+        --card-size: 150px;
+    }
+
+    .media-card {
+        padding: 12px;
+        scroll-snap-align: start;
+    }
+
+    .cover-wrapper {
+        margin-bottom: 10px;
+    }
+
+    .card-title {
+        font-size: 0.95rem;
+    }
+
+    .card-subtitle {
+        font-size: 0.8rem;
+    }
+}
+
+@media (hover: none) {
+    .media-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+}

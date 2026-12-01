@@ -1,0 +1,29 @@
+.toast {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 7000;
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--white-smoke);
+    color: var(--black);
+    font-size: 0.92rem;
+    font-weight: 700;
+    text-align: center;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.3s;
+}
+
+.toast.show {
+    visibility: visible;
+    transform: translateY(0);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast.show {
+        transition: none;
+    }
+}

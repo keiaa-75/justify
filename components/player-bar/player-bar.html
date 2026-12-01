@@ -1,0 +1,39 @@
+<footer class="player-bar">
+    <div class="now-playing-info" id="now-playing">
+        <div class="mini-cover" id="mini-cover">
+            <span class="icon" aria-hidden="true">balance</span>
+        </div>
+        <div>
+            <h4 id="player-title">No episode playing</h4>
+            <p id="player-speaker">Justify Podcast</p>
+        </div>
+    </div>
+
+    <div class="player-controls">
+        <div class="control-buttons">
+            <button type="button" id="bar-heart" class="bar-heart" aria-pressed="false" aria-label="Save to Your Library">
+                <span class="icon" aria-hidden="true">favorite</span>
+            </button>
+            <button id="prev-btn" title="Previous" aria-label="Previous episode">
+                <span class="icon fill" aria-hidden="true">skip_previous</span>
+            </button>
+            <button class="play-pause-main" id="main-play-toggle" title="Play" aria-label="Play">
+                <span class="icon fill" aria-hidden="true">play_arrow</span>
+            </button>
+            <button id="next-btn" title="Next" aria-label="Next episode">
+                <span class="icon fill" aria-hidden="true">skip_next</span>
+            </button>
+        </div>
+        <div class="progress-wrap">
+            <span>0:00</span>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+            <span id="player-duration">0:00</span>
+        </div>
+    </div>
+
+    <div class="player-extra">
+        <button id="reopen-embed-btn" class="embed-pill-btn" disabled>
+            Open Player
+        </button>
+    </div>
+</footer>

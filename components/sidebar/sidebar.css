@@ -1,0 +1,181 @@
+.sidebar {
+    width: 270px;
+    background: var(--surface-dark);
+    border-radius: 10px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+}
+
+.library-title {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--white-smoke);
+}
+
+.icon-circle-btn {
+    --icon-size: 22px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.icon-circle-btn:hover {
+    background: var(--jet-black);
+    color: var(--white-smoke);
+}
+
+.sidebar-card {
+    background: var(--jet-black);
+    padding: 18px 16px;
+    border-radius: 10px;
+}
+
+.sidebar-card h3 {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.sidebar-card p {
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+.pill-btn-light {
+    background: var(--white-smoke);
+    color: var(--black);
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.pill-btn-light:hover {
+    background: var(--dusty-taupe);
+    transform: scale(1.04);
+}
+
+.saved-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.saved-item {
+    background: rgba(169, 146, 125, 0.14);
+    border-left: 3px solid var(--dusty-taupe);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--white-smoke);
+    cursor: pointer;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 0 6px;
+}
+
+.lang-btn {
+    --icon-size: 18px;
+    background: transparent;
+    border: 1px solid var(--stone-brown);
+    color: var(--white-smoke);
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.lang-btn:hover {
+    border-color: var(--dusty-taupe);
+}
+
+@keyframes sidebarGlideIn {
+    0% {
+        opacity: 0;
+        transform: translateY(26px) scale(0.985);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.sidebar {
+    animation: sidebarGlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 220px;
+    }
+}
+
+@media (max-width: 720px) {
+    .sidebar {
+        display: none;
+    }
+
+    body[data-view="library"] .sidebar {
+        display: flex;
+        flex: 1;
+        width: 100%;
+        min-height: 0;
+    }
+
+    .sidebar-card,
+    .sidebar-footer,
+    .sidebar-header .icon-circle-btn {
+        display: none;
+    }
+
+    .library-title {
+        font-size: 1.4rem;
+    }
+
+    .saved-item {
+        padding: 14px;
+        font-size: 0.95rem;
+    }
+
+    .saved-list:empty::before {
+        content: "Episodes you save will show up here.";
+        padding: 4px 6px;
+        font-size: 0.92rem;
+        color: var(--text-muted);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar {
+        animation: none;
+    }
+}

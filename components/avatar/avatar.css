@@ -1,0 +1,21 @@
+/* shows the google photo, or the user's initial when there is no photo */
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--dusty-taupe);
+    color: var(--black);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

@@ -1,0 +1,51 @@
+.hover-play-btn {
+    --icon-size: 30px;
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--white-smoke);
+    color: var(--black);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(10, 9, 8, 0.55);
+    opacity: 0;
+    transform: translateY(8px);
+    cursor: pointer;
+    transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.media-card:hover .hover-play-btn {
+    opacity: 1;
+    transform: translateY(0);
+    background: var(--white-smoke);
+    color: var(--black);
+}
+
+.media-card:hover .hover-play-btn:hover {
+    background: #D8CBB8;
+    color: var(--black);
+    box-shadow: 0 10px 22px rgba(216, 203, 184, 0.35), 0 0 0 3px rgba(242, 244, 243, 0.2);
+    transform: translateY(-2px) scale(1.07);
+}
+
+@media (max-width: 720px) {
+    .hover-play-btn {
+        --icon-size: 26px;
+        width: 40px;
+        height: 40px;
+        bottom: 8px;
+        right: 8px;
+    }
+}
+
+@media (hover: none) {
+    .hover-play-btn {
+        opacity: 1;
+        transform: none;
+    }
+}

@@ -1,0 +1,53 @@
+<section id="episode-view" class="episode-view is-away" aria-labelledby="ev-title" tabindex="-1">
+    <div class="ev-sheet">
+        <button type="button" class="ev-back" id="ev-back" aria-label="Back">
+            <span class="icon" aria-hidden="true">arrow_back</span>
+        </button>
+
+        <div class="ev-video" id="ev-video"></div>
+
+        <div class="ev-header">
+            <div class="ev-header-main">
+                <div class="ev-byline">
+                    <span class="ev-byline-logo"><span class="icon" aria-hidden="true">balance</span></span>
+                    <span>Justify Podcast</span>
+                    <span class="ev-meta-sep" aria-hidden="true">•</span>
+                    <span class="ev-meta" id="ev-meta"></span>
+                </div>
+
+                <h2 class="ev-title" id="ev-title">Episode</h2>
+            </div>
+
+            <div class="ev-actions">
+                <button type="button" class="ev-action" id="ev-heart" aria-pressed="false" aria-label="Save to Your Library">
+                    <span class="icon" aria-hidden="true">favorite</span>
+                </button>
+                <button type="button" class="ev-action" id="ev-share" aria-label="Share episode">
+                    <span class="icon" aria-hidden="true">ios_share</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="ev-details-card">
+            <div class="ev-details-section">
+                <div class="ev-details-top">
+                    <span class="ev-details-label">Episode Abstract</span>
+                    <span class="ev-runtime-pill" id="ev-runtime-pill"></span>
+                </div>
+                <p class="ev-desc" id="ev-desc"></p>
+            </div>
+
+            <div class="ev-details-section" id="ev-members-section">
+                <span class="ev-details-label">Featured in this video</span>
+                <div class="ev-members" id="ev-members"></div>
+            </div>
+        </div>
+
+        <h3 class="ev-next-title">Next episodes</h3>
+        <div class="ev-next" id="ev-next"></div>
+    </div>
+</section>
+
+<!-- repeated pieces of this view -->
+<div data-include="components/member-chip/member-chip.html"></div>
+<div data-include="components/next-item/next-item.html"></div>

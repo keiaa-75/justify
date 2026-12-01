@@ -1,0 +1,113 @@
+.content-section {
+    margin-bottom: 34px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.section-header h2 {
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.65rem);
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.show-all-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.show-all-btn:hover {
+    color: var(--white-smoke);
+    text-decoration: underline;
+}
+
+@media (min-width: 721px) {
+    body.episode-open .home-view {
+        display: none;
+    }
+}
+
+.empty-msg {
+    color: var(--text-muted);
+    padding: 16px 0;
+}
+
+@media (max-width: 720px) {
+    .home-view {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 18px 14px;
+        background: linear-gradient(180deg, var(--jet-black) 0%, var(--surface-dark) 42%);
+        border-radius: 10px;
+        animation: mainStageRise 0.78s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
+    }
+
+    body[data-view="library"] .home-view {
+        display: none;
+    }
+
+    .content-section {
+        margin-bottom: 26px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-view {
+        animation: none;
+    }
+}
+
+.search-pending {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+    pointer-events: none;
+}
+
+@keyframes searchResultPop {
+    0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.95);
+        filter: brightness(1.15);
+    }
+    65% {
+        opacity: 1;
+        transform: translateY(-3px) scale(1.01);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+    }
+}
+
+.search-reveal {
+    animation: searchResultPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+.empty-msg:not(.hidden) {
+    animation: searchResultPop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-pending {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    .search-reveal,
+    .empty-msg:not(.hidden) {
+        animation: none;
+    }
+}

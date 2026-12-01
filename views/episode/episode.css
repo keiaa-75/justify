@@ -1,0 +1,313 @@
+.ev-action:focus-visible {
+    outline: 2px solid var(--dusty-taupe);
+    outline-offset: 2px;
+}
+
+.episode-view:focus {
+    outline: none;
+}
+
+.episode-view:not(.is-away) {
+    animation: pageIn 0.28s ease backwards;
+}
+
+/* hidden, not removed, so the iframe keeps playing */
+.episode-view.is-away {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ev-sheet {
+    max-width: 920px;
+    padding-bottom: 24px;
+}
+
+.ev-back {
+    --icon-size: 30px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin: 0 0 8px -8px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    color: var(--white-smoke);
+    cursor: pointer;
+}
+
+.ev-back:focus-visible {
+    outline: 2px solid var(--dusty-taupe);
+    outline-offset: 0;
+    border-radius: 4px;
+}
+
+.ev-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--black);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ev-video iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.ev-video-error {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.ev-header {
+    margin-top: 22px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.ev-header-main {
+    min-width: 0;
+    flex: 1;
+}
+
+.ev-byline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.ev-byline-logo {
+    --icon-size: 16px;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--dusty-taupe);
+    color: var(--black);
+    flex-shrink: 0;
+}
+
+.ev-meta-sep {
+    color: var(--text-muted);
+}
+
+.ev-meta {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.ev-title {
+    margin-top: 10px;
+    font-size: 2.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+}
+
+.ev-actions {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ev-action {
+    --icon-size: 24px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(242, 244, 243, 0.06);
+    border: 1px solid rgba(242, 244, 243, 0.08);
+    border-radius: 50%;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s, background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.ev-action:hover {
+    color: var(--white-smoke);
+    background: rgba(242, 244, 243, 0.12);
+    border-color: rgba(242, 244, 243, 0.16);
+    transform: scale(1.06);
+}
+
+.ev-action.is-saved {
+    color: var(--dusty-taupe);
+    border-color: rgba(169, 146, 125, 0.45);
+    background: rgba(169, 146, 125, 0.12);
+}
+
+/* Movie-style Abstract & Featured Cast Card */
+.ev-details-card {
+    margin-top: 18px;
+    padding: 20px 22px;
+    background: linear-gradient(180deg, rgba(242, 244, 243, 0.06) 0%, rgba(242, 244, 243, 0.03) 100%);
+    border: 1px solid rgba(242, 244, 243, 0.09);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.ev-details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ev-details-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ev-details-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: white;
+}
+
+.ev-runtime-pill {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--white-smoke);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(169, 146, 125, 0.14);
+    border: 1px solid rgba(169, 146, 125, 0.3);
+}
+
+.ev-desc {
+    margin: 0;
+    padding: 0;
+    color: rgba(242, 244, 243, 0.78);
+    font-size: 0.94rem;
+    font-weight: 400;
+    line-height: 1.68;
+    text-align: justify;
+    text-justify: inter-word;
+    max-width: 100%;
+    white-space: pre-line;
+}
+
+.ev-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 640px) {
+    .ev-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .ev-title {
+        font-size: 1.65rem;
+    }
+
+    .ev-details-card {
+        padding: 16px;
+    }
+}
+
+.ev-next-title {
+    margin-top: 26px;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.ev-next {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+}
+
+@keyframes pageIn {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 720px) {
+    /* a full page above the tab bar */
+    .episode-view,
+    .episode-view.is-away {
+        position: fixed;
+        inset: 0 0 var(--tabbar-h) 0;
+        z-index: 4000;
+        overflow-y: auto;
+        background-color: var(--black);
+        background-image: linear-gradient(180deg, var(--jet-black) 0%, var(--black) 440px);
+        background-repeat: no-repeat;
+        animation: none;
+        transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+    }
+
+    .episode-view.is-away {
+        overflow: hidden;
+        transform: translateY(32px);
+        transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.3s;
+    }
+
+    .ev-sheet {
+        max-width: none;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 28px;
+    }
+
+    .ev-back {
+        display: flex;
+    }
+
+    .ev-title {
+        font-size: 1.9rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .episode-view:not(.is-away) {
+        animation: none;
+    }
+
+    .episode-view,
+    .episode-view.is-away {
+        transition: none;
+    }
+}
