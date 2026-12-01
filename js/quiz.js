@@ -523,12 +523,6 @@ function escapeHtml(value) {
 function renderLeaderboardRows(rows) {
     if (!leaderboardListEl) return;
 
-    if (leaderboardCountEl) {
-        leaderboardCountEl.textContent = rows.length
-            ? `${rows.length} ${rows.length === 1 ? "player" : "players"}`
-            : "";
-    }
-
     if (!rows.length) {
         leaderboardListEl.innerHTML = `<li class="qz-leaderboard-empty">No scores recorded yet.</li>`;
         return;
@@ -539,23 +533,13 @@ function renderLeaderboardRows(rows) {
     leaderboardListEl.innerHTML = rows
         .map((row, index) => {
             const isMe = activeUid && row.uid === activeUid ? " is-me" : "";
-            const rawName = String(row.name || "Student").trim();
-            const safeName = escapeHtml(rawName);
-            const initial = escapeHtml((rawName[0] || "S").toUpperCase());
-            const safePhoto = row.photoURL ? escapeHtml(row.photoURL) : "";
-            const pts = `${Number(row.points ?? 0)} pts`;
-
-            const avatarHtml = safePhoto
-                ? `<span class="qz-leaderboard-avatar"><img src="${safePhoto}" alt="" referrerpolicy="no-referrer" /></span>`
-                : `<span class="qz-leaderboard-avatar">${initial}</span>`;
+            const safeName = String(row.name || "Student").replace(/</g, "&lt;");
+            const accuracy = `${row.rightCount ?? row.score ?? 0}/${row.total ?? 10}`;
+            const pts = `${row.points ?? 0} pts`;
 
             return `
                 <li class="qz-leaderboard-row${isMe}">
-                    <span class="qz-leaderboard-rank">#${index + 1}</span>
-                    <div class="qz-leaderboard-player">
-                        ${avatarHtml}
-                        <span class="qz-leaderboard-name">${safeName}</span>
-                    </div>
+                    <span>#${index + 1} <strong>${safeName}</strong> <span class="qz-leaderboard-empty">(${accuracy})</span></span>
                     <span class="qz-leaderboard-pts">${pts}</span>
                 </li>
             `;
@@ -580,10 +564,10 @@ async function finishQuiz() {
     resultsEl.classList.remove("hidden");
 
     resultsScoreEl.textContent = `${rightCount} / ${deck.length}`;
-    resultsMsgEl.textContent = `Total: ${points} pts`;
+    resultsMsgEl.textContent = `Right: ${rightCount} • Wrong: ${wrongCount} • Total: ${points} pts`;
 
     if (leaderboardListEl) {
-        leaderboardListEl.innerHTML = `<li class="qz-leaderboard-empty">Loading leaderboard...</li>`;
+        leaderboardListEl.innerHTML = `<li class="qz-leaderboard-empty">Saving score to leaderboard...</li>`;
     }
 
     try {

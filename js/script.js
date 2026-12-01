@@ -1,4 +1,4 @@
-import { isAllowedUser, signOutUser, watchAuth } from "./firebase.js";
+import { hasSubmittedQuizScore, isAllowedUser, signOutUser, watchAuth } from "./firebase.js";
 
 // replace the placeholder embed links; the video id is read from the end of each url
 const episodesData = [

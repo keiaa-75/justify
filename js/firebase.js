@@ -38,6 +38,13 @@ export const db = getFirestore(app);
 export const ALLOWED_DOMAIN = "cvsu.edu.ph";
 
 // ui-level check only; the firestore security rules do the real enforcement
+
+export async function getQuizScoreEntry(uid = auth.currentUser?.uid) {
+    if (!uid) return null;
+    const snap = await getDoc(doc(db, LEADERBOARD_COLLECTION, uid));
+    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+
 export function isAllowedUser(user) {
     if (!user || !user.email || !user.emailVerified) return false;
     return user.email.toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`);
