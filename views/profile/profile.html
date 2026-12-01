@@ -12,10 +12,18 @@
         </div>
     </header>
 
-    <div class="profile-actions">
-        <button type="button" class="profile-play" id="profile-play" aria-label="Play first episode">
+    <div class="profile-actions" aria-label="Profile actions">
+        <button type="button" class="profile-play" id="profile-play" aria-label="Play the first episode">
             <span class="icon fill" aria-hidden="true">play_arrow</span>
         </button>
+        <div class="profile-actions-secondary">
+            <button type="button" class="profile-action-button" id="profile-favorite" aria-label="Add to favorites" aria-pressed="false">
+                <span class="icon" aria-hidden="true">favorite</span>
+            </button>
+            <button type="button" class="profile-action-button" id="profile-share" aria-label="Share profile">
+                <span class="icon" aria-hidden="true">ios_share</span>
+            </button>
+        </div>
     </div>
 
     <section class="profile-section" id="profile-about-section">
@@ -23,7 +31,7 @@
         <p class="profile-bio" id="profile-bio"></p>
     </section>
 
-    <section class="profile-section">
+    <section class="profile-section profile-episodes-section">
         <h3>Episodes</h3>
         <div class="profile-episodes" id="profile-episodes"></div>
         <p class="empty-msg hidden" id="profile-empty">No episodes yet.</p>

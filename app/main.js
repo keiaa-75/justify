@@ -296,6 +296,7 @@ function setupComponents() {
     setupFlashcardsView({ onBack: goHome });
     setupAboutView({
         onBack: goHome,
+        onPlay: () => openEpisode(0),
         onEpisodes: () => navigate("#/episodes"),
         onFigures: () => navigate("#/figures"),
         onFlashcards: () => navigate("#/flashcards")
