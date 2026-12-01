@@ -49,3 +49,11 @@
     font-size: 0.75rem;
     color: var(--text-muted);
 }
+
+.ev-member-chip .monogram {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-size: 0.78rem;
+}

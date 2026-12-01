@@ -55,6 +55,21 @@ function currentIndex() {
     return ep ? episodesData.indexOf(ep) : -1;
 }
 
+const HOME_HASH = "#/";
+let episodeReturnHash = HOME_HASH;
+let profileReturnHash = HOME_HASH;
+
+function currentReturnHash() {
+    const hash = location.hash || HOME_HASH;
+    return hash.startsWith("#/") && hash !== "#/login" && hash !== "#/quiz"
+        ? hash
+        : HOME_HASH;
+}
+
+function returnFromProfile() {
+    navigate(profileReturnHash || HOME_HASH);
+}
+
 // ---------- playback ----------
 
 // loads an episode into the player and view, without opening or closing the view.
@@ -119,7 +134,9 @@ function openEpisode(index) {
     if (index !== currentIndex()) loadEpisodeByIndex(index);
 
     if (!isEpisodeViewOpen()) {
-        // the hash entry lets the phone's back button close the page
+        // Remember the page that opened this episode (Show All, a profile, search, or Home).
+        episodeReturnHash = currentReturnHash();
+        if (episodeReturnHash.startsWith("#/episode/")) episodeReturnHash = HOME_HASH;
         navigate(`#/episode/${episodesData[index].id}`);
     }
 }
@@ -130,7 +147,7 @@ function closeEpisodeView() {
     // the video container stays inside the episode view; we only hide the view
     // so the YouTube iframe never leaves the DOM and audio keeps playing.
     if (location.hash.startsWith("#/episode")) {
-        navigate("#/");
+        navigate(episodeReturnHash || HOME_HASH);
     }
 }
 
@@ -185,10 +202,12 @@ async function shareEpisode() {
 // ---------- navigation and search ----------
 
 function openMember(member) {
+    profileReturnHash = currentReturnHash();
     navigate(`#/member/${member.id}`);
 }
 
 function openFigure(figure) {
+    profileReturnHash = currentReturnHash();
     navigate(`#/figure/${figure.id}`);
 }
 
@@ -261,7 +280,7 @@ function setupComponents() {
     });
 
     setupProfileView({
-        onBack: goHome,
+        onBack: returnFromProfile,
         onSelectEpisode: selectEpisode
     });
 

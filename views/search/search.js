@@ -4,6 +4,7 @@
 import { episodesData } from "../../data/episodes.js";
 import { membersData } from "../../data/members.js";
 import { figuresData } from "../../data/figures.js";
+import { createMonogram } from "../../components/avatar/avatar.js";
 
 let handlers = null;
 
@@ -62,14 +63,27 @@ export function showSearchResults(query) {
             row.setAttribute("aria-label", item.__type === "episode" ? item.title : item.name);
 
             // cover art
-            const cover = document.createElement("img");
-            cover.className = "search-cover";
-            cover.src = item.__type === "episode" ? item.cover : (item.avatar || "assets/favicon.svg");
-            cover.alt = "";
-            cover.loading = "lazy";
-            cover.onerror = () => {
-                cover.src = "assets/favicon.svg";
-            };
+            let cover;
+            if (item.__type === "episode") {
+                cover = document.createElement("img");
+                cover.src = item.cover;
+                cover.alt = "";
+                cover.loading = "lazy";
+                cover.addEventListener("error", () => {
+                    cover.replaceWith(createMonogram(item.title));
+                }, { once: true });
+            } else if (item.avatar) {
+                cover = document.createElement("img");
+                cover.src = item.avatar;
+                cover.alt = "";
+                cover.loading = "lazy";
+                cover.addEventListener("error", () => {
+                    cover.replaceWith(createMonogram(item.name));
+                }, { once: true });
+            } else {
+                cover = createMonogram(item.name);
+            }
+            cover.classList.add("search-cover");
 
             // text content
             const textWrap = document.createElement("div");

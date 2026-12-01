@@ -1,11 +1,18 @@
 import { cloneTemplate } from "../../app/loader.js";
+import { createMonogram } from "../avatar/avatar.js";
 
 export function createMemberChip(member, onSelect) {
     const chip = cloneTemplate("member-chip-template");
 
     const img = chip.querySelector("img");
-    img.src = member.avatar;
-    img.alt = member.name;
+    if (member.avatar) {
+        img.src = member.avatar;
+        img.alt = member.name;
+        img.loading = "lazy";
+        img.addEventListener("error", () => img.replaceWith(createMonogram(member.name)), { once: true });
+    } else {
+        img.replaceWith(createMonogram(member.name));
+    }
 
     chip.querySelector(".ev-member-name").textContent = member.name;
     chip.querySelector(".ev-member-role").textContent = member.role;

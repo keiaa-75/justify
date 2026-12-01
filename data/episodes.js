@@ -1,4 +1,4 @@
-// replace the placeholder embed links; the video id is read from the end of each url
+// Cover artwork is independent of the embedded video. Episodes 1-6 keep their original podcast art; only repeated covers for episodes 7-10 were replaced.
 export const episodesData = [
     {
         id: "ep1",
@@ -72,7 +72,7 @@ export const episodesData = [
         speaker: "Episode 7",
         durationSeconds: 833,
         memberIds: ["m1", "m2", "m10", "m11"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
+        cover: "https://images.unsplash.com/photo-1592036160420-8e862f871b00?auto=format&fit=crop&w=1200&q=85",
         description: "Why accessible counsel matters for every citizen.",
         abstract: "What if everyone contributed according to their abilities but received according to their needs? Through a historical timeline and a face-off between different economic perspectives, this episode explores socialist justice and its emphasis on equality and social welfare. It introduces the ideas of Karl Marx and Friedrich Engels, including the principles of contribution and need, while comparing how capitalist and socialist perspectives approach the distribution of resources.",
         embedUrl: "https://www.youtube.com/embed/MQ3pq1MYY8M"
@@ -83,7 +83,7 @@ export const episodesData = [
         speaker: "Episode 8",
         durationSeconds: 746,
         memberIds: ["m1", "m2", "m12", "m13"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
+        cover: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Calamba_City_Hall_%28Chipeco_Ave.%2C_Calamba%2C_Laguna%29%282018-08-21%29.jpg/1280px-Calamba_City_Hall_%28Chipeco_Ave.%2C_Calamba%2C_Laguna%29%282018-08-21%29.jpg",
         description: "Why accessible counsel matters for every citizen.",
         abstract: "What does the government actually do for its citizens, and what responsibilities do citizens have in return? Through simulated messages from the public, this episode explores the roles of the state as a protector, provider, and investor. It also discusses the responsibilities of citizens in supporting the Constitution, obeying laws, participating in democracy, respecting others, and contributing to their communities.",
         embedUrl: "https://www.youtube.com/embed/ouPkIGekkYA"
@@ -94,7 +94,7 @@ export const episodesData = [
         speaker: "Episode 9",
         durationSeconds: 746,
         memberIds: ["m1", "m2", "m14"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
+        cover: "https://images.unsplash.com/photo-1772588627483-d036793569e8?auto=format&fit=crop&w=1200&q=85",
         description: "Why accessible counsel matters for every citizen.",
         abstract: "Even as students, we encounter taxes in our everyday purchases. But where does that money go, and what makes a tax system fair? Starting with an ordinary receipt, this episode explores the purpose of taxation and its connection to public services and national development. It introduces the eleven principles of taxation and challenges the audience to identify which principles are violated by poorly designed tax policies.",
         embedUrl: "https://www.youtube.com/embed/GcDWJ5-xmes"
@@ -104,7 +104,7 @@ export const episodesData = [
         title: "Outro of Presentation",
         speaker: "Outro",
         durationSeconds: 746,
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
+        cover: "https://images.unsplash.com/photo-1716703742154-8a90c9563eed?auto=format&fit=crop&w=1200&q=85",
         description: "Why accessible counsel matters for every citizen.",
         abstract: "As the series comes to a close, all the speakers come together to revisit the lessons and ideas explored throughout the nine episodes. From understanding justice and fairness to examining equality, economic systems, government responsibilities, and taxation, this final segment brings everything together under one central idea: the common good. It highlights how justice is not simply about knowing what is fair, but also about recognizing our shared responsibilities in building a society where everyone's dignity, rights, and well-being are valued.",
         embedUrl: "https://www.youtube.com/embed/fp2JxfvjASQ"

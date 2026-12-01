@@ -8,8 +8,9 @@ export function createMemberCard(member, onSelect) {
     if (member.avatar) {
         img.src = member.avatar;
         img.alt = member.name;
+        img.loading = "lazy";
+        img.addEventListener("error", () => img.replaceWith(createMonogram(member.name)), { once: true });
     } else {
-        // historical figures have no photo
         img.replaceWith(createMonogram(member.name));
     }
 

@@ -44,6 +44,8 @@ export function showProfile(kind, id) {
         const img = document.createElement("img");
         img.src = person.avatar;
         img.alt = person.name;
+        img.loading = "lazy";
+        img.addEventListener("error", () => img.replaceWith(createMonogram(person.name)), { once: true });
         photo.appendChild(img);
     } else {
         photo.appendChild(createMonogram(person.name));
