@@ -4,7 +4,7 @@
 import { loadIncludes } from "./loader.js";
 import { episodesData } from "../data/episodes.js";
 import { isAllowedUser, signOutUser, watchAuth } from "../services/firebase.js";
-import { initPlayer, loadYouTubeApi, playEpisode, togglePlayer } from "../services/player.js";
+import { initPlayer, loadYouTubeApi, playEpisode, togglePlayer, playerIsPlaying } from "../services/player.js";
 import { setupTopbar } from "../components/topbar/topbar.js";
 import { focusSearchBox, resetSearchBox, setupSearchBox } from "../components/search-box/search-box.js";
 import { closeProfileMenu, renderProfile, setupProfileMenu } from "../components/profile-menu/profile-menu.js";
@@ -50,6 +50,16 @@ function loadEpisodeByIndex(index) {
     if (index === -1) return;
     const ep = episodesData[index];
     const viewOpen = isEpisodeViewOpen();
+
+    // don't restart the same episode: just sync UI and hash
+    if (getState().currentEpisode === ep) {
+        if (viewOpen) {
+            navigate(`#/episode/${ep.id}`);
+        }
+        if (viewOpen) scrollEpisodeToTop();
+        syncHeartButtons();
+        return;
+    }
 
     setState({ currentEpisode: ep });
 
@@ -279,10 +289,21 @@ function initApp() {
         const view = document.getElementById("episode-view");
         const sheet = view.querySelector(".ev-sheet");
         const video = document.getElementById("ev-video");
+        const backBtn = document.getElementById("ev-back");
         if (video.parentElement !== sheet) {
-            sheet.insertBefore(video, sheet.firstChild);
+            // insert after the back button so it stays above the video on mobile
+            sheet.insertBefore(video, backBtn.nextSibling);
         }
         showEpisodeView();
+
+        // sync the play/pause icon with the player's actual state
+        setPlayingUI(getState().isPlaying);
+
+        // if the store says we should be playing but the player is paused,
+        // resume playback (can happen after view close/re-open)
+        if (getState().isPlaying && !playerIsPlaying()) {
+            togglePlayer();
+        }
     });
 
     loadYouTubeApi();

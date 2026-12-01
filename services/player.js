@@ -77,6 +77,11 @@ export async function playEpisode(ep) {
     });
 }
 
+// reports whether the player is currently playing or buffering
+export function playerIsPlaying() {
+    return playerReady && player && (player.getPlayerState() === YT_STATE.PLAYING || player.getPlayerState() === YT_STATE.BUFFERING);
+}
+
 // pauses a playing video, otherwise plays it
 export function togglePlayer() {
     if (!playerReady) return;
