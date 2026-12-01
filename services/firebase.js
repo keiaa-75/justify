@@ -110,15 +110,19 @@ export async function saveQuizScore({ rawScore, total, rightCount = rawScore, wr
     }
 
     const userRef = doc(db, LEADERBOARD_COLLECTION, user.uid);
-    const displayName =
+    const displayName = (
         user.displayName?.trim() ||
-        user.email.split("@")[0];
+        user.email.split("@")[0] ||
+        "Justify learner"
+    ).slice(0, 100);
+    const photoURL = typeof user.photoURL === "string"
+        ? user.photoURL.slice(0, 2048)
+        : "";
 
     const payload = {
         uid: user.uid,
         name: displayName,
-        photoURL: user.photoURL || "",
-        email: user.email,
+        photoURL,
         rawScore,
         // Keep the existing fields so current leaderboard readers remain compatible.
         score: rawScore,
@@ -145,10 +149,16 @@ function mapLeaderboardDocs(snap) {
 }
 
 export async function fetchLeaderboard(maxRows = 20) {
+    // Firestore rules only permit leaderboard list queries of at most 20 rows.
+    // Clamp every caller here so a future view cannot accidentally exceed that cap.
+    const rowLimit = Number.isFinite(maxRows)
+        ? Math.min(20, Math.max(1, Math.floor(maxRows)))
+        : 20;
+
     const q = query(
         collection(db, LEADERBOARD_COLLECTION),
         orderBy("points", "desc"),
-        limit(maxRows)
+        limit(rowLimit)
     );
     const snap = await getDocs(q);
     return mapLeaderboardDocs(snap);

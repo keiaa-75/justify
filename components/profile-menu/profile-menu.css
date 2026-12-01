@@ -6,7 +6,6 @@
 
 /* The menu is attached to the viewport, not the animated top bar. */
 .profile-menu {
-    --icon-size: 21px;
     position: fixed;
     top: 64px;
     right: 18px;
@@ -37,7 +36,7 @@
     min-height: 46px;
     display: flex;
     align-items: center;
-    gap: 13px;
+    gap: 0;
     padding: 11px 12px;
     background: none;
     border: none;
@@ -59,12 +58,6 @@
     cursor: progress;
 }
 
-.menu-item-arrow {
-    margin-left: auto;
-    opacity: 0.52;
-    font-size: 18px;
-}
-
 .menu-logout {
     margin-top: 2px;
 }
@@ -82,7 +75,6 @@
 
 @media (max-width: 720px) {
     .profile-menu {
-        --icon-size: 28px;
         inset: 0;
         width: auto;
         max-width: none;
@@ -121,14 +113,6 @@
         font-size: clamp(1.25rem, 5vw, 1.55rem);
         font-weight: 800;
         letter-spacing: -0.035em;
-    }
-
-    .menu-item .icon {
-        display: none;
-    }
-
-    .menu-item-arrow {
-        display: none !important;
     }
 
     .menu-logout {

@@ -68,83 +68,6 @@ body[data-view="leaderboard"] .about-view {
     letter-spacing: -0.045em;
 }
 
-.leaderboard-intro {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-    margin-bottom: 25px;
-    padding: 26px 30px;
-    border-radius: 18px;
-    background:
-        radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.14), transparent 30%),
-        linear-gradient(125deg, #243b48 0%, #4b3a54 54%, #6f4a52 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.22);
-}
-
-.leaderboard-season {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 13px;
-    padding: 7px 11px;
-    border-radius: 999px;
-    background: rgba(10, 9, 8, 0.25);
-    color: #fff;
-    font-size: 0.75rem;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-}
-
-.leaderboard-season .icon {
-    font-size: 17px;
-}
-
-.leaderboard-intro h2 {
-    max-width: 20ch;
-    font-size: clamp(1.55rem, 1.2rem + 1.5vw, 2.35rem);
-    font-weight: 800;
-    letter-spacing: -0.045em;
-    line-height: 1.08;
-}
-
-.leaderboard-intro p {
-    margin-top: 9px;
-    color: rgba(255, 255, 255, 0.76);
-    font-size: 0.92rem;
-    line-height: 1.5;
-}
-
-.leaderboard-stat {
-    flex: 0 0 auto;
-    min-width: 114px;
-    padding: 14px 16px;
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 14px;
-    background: rgba(8, 9, 12, 0.22);
-    text-align: right;
-}
-
-.leaderboard-stat strong,
-.leaderboard-stat span {
-    display: block;
-}
-
-.leaderboard-stat strong {
-    font-size: 1.75rem;
-    line-height: 1;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-
-.leaderboard-stat span {
-    margin-top: 6px;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.75rem;
-    font-weight: 700;
-}
-
 .leaderboard-panel {
     padding: 24px 25px 20px;
     border-radius: 18px;
@@ -162,27 +85,10 @@ body[data-view="leaderboard"] .about-view {
 
 .leaderboard-panel-heading h2,
 .leaderboard-rankings-heading h2 {
-    margin-top: 4px;
+    margin-top: 0;
     font-size: 1.2rem;
     font-weight: 800;
     letter-spacing: -0.025em;
-}
-
-.leaderboard-live-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: rgba(242, 244, 243, 0.63);
-    font-size: 0.76rem;
-    font-weight: 700;
-}
-
-.leaderboard-live-label span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #8fd19e;
-    box-shadow: 0 0 0 4px rgba(143, 209, 158, 0.12);
 }
 
 .leaderboard-podium {
@@ -444,10 +350,6 @@ body[data-view="leaderboard"] .about-view {
     }
 
     .feature-page-header { margin-bottom: 20px; }
-    .leaderboard-intro { align-items: flex-start; padding: 21px 19px; gap: 12px; }
-    .leaderboard-stat { min-width: 84px; padding: 11px 10px; }
-    .leaderboard-stat strong { font-size: 1.4rem; }
-    .leaderboard-stat span { font-size: 0.66rem; }
     .leaderboard-panel { padding: 19px 13px 14px; }
     .leaderboard-podium { gap: 7px; padding: 22px 0 0; }
     .leaderboard-podium-entry { min-height: 160px; padding: 15px 5px 12px; }

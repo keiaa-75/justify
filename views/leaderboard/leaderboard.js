@@ -88,11 +88,9 @@ function createRankingRow(person, index, currentUid) {
 function renderLeaderboard(rows) {
     const podium = document.getElementById("leaderboard-podium");
     const list = document.getElementById("leaderboard-list");
-    const count = document.getElementById("leaderboard-participant-count");
     const yourRank = document.getElementById("leaderboard-your-rank");
     const currentUid = auth.currentUser?.uid;
 
-    count.textContent = rows.length.toLocaleString();
     podium.replaceChildren();
     list.replaceChildren();
 
@@ -114,7 +112,9 @@ function renderLeaderboard(rows) {
     });
 
     const myIndex = currentUid ? rows.findIndex((row) => row.uid === currentUid) : -1;
-    yourRank.textContent = myIndex >= 0 ? `Your rank · #${myIndex + 1}` : "Top 50 submissions shown";
+    yourRank.textContent = myIndex >= 0
+        ? `Your rank · #${myIndex + 1}`
+        : `Top ${rows.length} submissions shown`;
 
     rows.forEach((person, index) => {
         list.append(createRankingRow(person, index, currentUid));
@@ -134,7 +134,7 @@ export async function showLeaderboardView() {
     document.getElementById("leaderboard-your-rank").textContent = "";
 
     try {
-        const rows = await fetchLeaderboard(50);
+        const rows = await fetchLeaderboard(20);
         // A route change while the request was in flight should not update a hidden page.
         if (document.body.dataset.view !== "leaderboard") return;
         renderLeaderboard(rows);

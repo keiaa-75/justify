@@ -4,40 +4,22 @@
             <span class="icon" aria-hidden="true">arrow_back</span>
         </button>
         <div>
-            <p class="feature-eyebrow">QUICK STUDY MODE</p>
             <h1 id="flashcards-title">Flashcards</h1>
         </div>
     </header>
 
-    <div class="flashcards-hero">
-        <div class="flashcards-hero-copy">
-            <span class="flashcards-tag"><span class="icon" aria-hidden="true">auto_stories</span> JUSTIFY STUDY SET</span>
-            <h2>Know the ideas.<br /><span>Own the conversation.</span></h2>
-            <p>Review the key ideas behind justice, fairness, and equality—one card at a time.</p>
-        </div>
-        <div class="flashcards-hero-art" aria-hidden="true">
-            <span class="flash-art-card flash-art-card--back"></span>
-            <span class="flash-art-card flash-art-card--middle"></span>
-            <span class="flash-art-card flash-art-card--front">
-                <span class="icon">lightbulb</span>
-                <strong>THINK<br />IT THROUGH</strong>
-                <small>JUSTIFY</small>
-            </span>
-        </div>
-    </div>
-
     <div class="flashcards-workspace">
         <div class="flashcards-toolbar">
             <div class="flashcards-progress-copy">
-                <span id="flashcard-counter">CARD 1 OF 10</span>
-                <strong id="flashcard-known-count">0 mastered</strong>
+                <span id="flashcard-counter">CARD 1 OF 30</span>
+                <strong id="flashcard-deck-size">30 cards in this set</strong>
             </div>
             <button type="button" class="flashcards-shuffle" id="flashcards-shuffle">
                 <span class="icon" aria-hidden="true">shuffle</span>
                 Shuffle
             </button>
         </div>
-        <div class="flashcards-progress-track" role="progressbar" aria-label="Flashcard progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1" id="flashcards-progress">
+        <div class="flashcards-progress-track" role="progressbar" aria-label="Flashcard progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="1" id="flashcards-progress">
             <span id="flashcards-progress-fill"></span>
         </div>
 
@@ -51,21 +33,12 @@
                     </span>
                     <span class="flashcard-face flashcard-back">
                         <span class="flashcard-face-label"><span class="icon" aria-hidden="true">check_circle</span> ANSWER</span>
-                        <strong id="flashcard-answer"></strong>
-                        <span id="flashcard-explanation" class="flashcard-explanation"></span>
+                        <p id="flashcard-answer" class="flashcard-answer"></p>
                         <span class="flashcard-flip-hint">Tap to see the question</span>
                     </span>
                 </span>
             </button>
 
-            <div class="flashcards-actions">
-                <button type="button" class="flashcards-action flashcards-action--review" id="flashcard-review">
-                    <span class="icon" aria-hidden="true">refresh</span> Review again
-                </button>
-                <button type="button" class="flashcards-action flashcards-action--known" id="flashcard-known">
-                    <span class="icon" aria-hidden="true">check_circle</span> I know this
-                </button>
-            </div>
             <div class="flashcards-stepper">
                 <button type="button" id="flashcard-previous" aria-label="Previous card">
                     <span class="icon" aria-hidden="true">chevron_left</span>
@@ -82,9 +55,9 @@
             <span class="flashcards-complete-icon"><span class="icon" aria-hidden="true">emoji_events</span></span>
             <p class="feature-eyebrow">SESSION COMPLETE</p>
             <h2>That’s a wrap.</h2>
-            <p>You marked <strong id="flashcards-complete-count">0</strong> out of <strong id="flashcards-total-count">10</strong> cards as mastered.</p>
-            <button type="button" class="flashcards-action flashcards-action--known" id="flashcards-study-again">
-                <span class="icon" aria-hidden="true">refresh</span> Study again
+            <p>You reached the end of this <strong id="flashcards-total-count">30</strong>-card set.</p>
+            <button type="button" class="flashcards-action flashcards-action--restart" id="flashcards-study-again">
+                <span class="icon" aria-hidden="true">shuffle</span> Study again
             </button>
         </div>
     </div>
