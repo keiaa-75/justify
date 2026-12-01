@@ -18,16 +18,30 @@
 }
 
 /* hidden, not removed, so timers and state can be cleaned up properly */
+#quiz-view:not(.is-away) {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+}
+
 #quiz-view.is-away {
     display: none;
 }
 
 /* hide chrome when the full-page quiz is open */
+body.quiz-open .home-view {
+    display: none;
+}
+
 body.quiz-open .sidebar {
     display: none;
 }
 
 body.quiz-open .tabbar {
+    display: none;
+}
+
+body.quiz-open .search-container {
     display: none;
 }
 
