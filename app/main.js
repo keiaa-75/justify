@@ -1,5 +1,6 @@
 // starts the app and connects the components to each other.
 // components never import one another's state; they report events here.
+// the router owns the URL, the store owns the data, this file wires them.
 import { loadIncludes } from "./loader.js";
 import { episodesData } from "../data/episodes.js";
 import { isAllowedUser, signOutUser, watchAuth } from "../services/firebase.js";
@@ -17,7 +18,7 @@ import {
 } from "../components/player-bar/player-bar.js";
 import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
-import { animateResults, setupHomeView, showResults } from "../views/home/home.js";
+import { setupHomeView, showResults, animateResults } from "../views/home/home.js";
 import {
     getVideoContainer,
     hideEpisodeView,
@@ -25,28 +26,35 @@ import {
     renderEpisodeView,
     scrollEpisodeToTop,
     setEpisodeViewSaved,
-    setupEpisodeView,
-    showEpisodeView
+    showEpisodeView,
+    setupEpisodeView
 } from "../views/episode/episode.js";
+import { setState, getState } from "./store.js";
+import { addRoute, navigate, start as startRouter } from "./router.js";
 
-let currentIndex = -1;
-let savedEpisodes = [];
+// ---------- helpers ----------
 
-// ---------- episodes and playback ----------
-
-function episodeIndexFromHash() {
-    const id = new URLSearchParams(location.hash.slice(1)).get("episode");
+function episodeIndexFromId(id) {
     return episodesData.findIndex((ep) => ep.id === id);
 }
 
-// switches the episode everywhere without opening or closing the view
-function loadEpisode(index) {
-    currentIndex = index;
+function currentIndex() {
+    const ep = getState().currentEpisode;
+    return ep ? episodesData.indexOf(ep) : -1;
+}
+
+// ---------- playback ----------
+
+// loads an episode into the player and view, without opening or closing the view.
+function loadEpisodeByIndex(index) {
+    if (index === -1) return;
     const ep = episodesData[index];
     const viewOpen = isEpisodeViewOpen();
 
+    setState({ currentEpisode: ep });
+
     if (viewOpen) {
-        history.replaceState({ view: "episode" }, "", `#episode=${ep.id}`);
+        navigate(`#/episode/${ep.id}`);
     }
 
     renderEpisodeView(ep);
@@ -59,8 +67,9 @@ function loadEpisode(index) {
 }
 
 function togglePlayback() {
-    if (currentIndex === -1) {
-        openEpisode(0);
+    const idx = currentIndex();
+    if (idx === -1) {
+        loadEpisodeByIndex(0);
         return;
     }
     togglePlayer();
@@ -68,8 +77,9 @@ function togglePlayback() {
 
 // continue with the next episode, stop after the last one
 function playNextAfterEnd() {
-    if (currentIndex < episodesData.length - 1) {
-        loadEpisode(currentIndex + 1);
+    const idx = currentIndex();
+    if (idx < episodesData.length - 1) {
+        loadEpisodeByIndex(idx + 1);
     }
 }
 
@@ -82,71 +92,62 @@ function selectEpisode(ep) {
 // opening the episode that is already loaded does not restart it
 function openEpisode(index) {
     if (index === -1) return;
-    if (index !== currentIndex) loadEpisode(index);
+    if (index !== currentIndex()) loadEpisodeByIndex(index);
 
     if (!isEpisodeViewOpen()) {
-        // the history entry lets the phone's back button close the page
-        history.pushState({ view: "episode" }, "", `#episode=${episodesData[index].id}`);
-        showEpisodeView();
+        // the hash entry lets the phone's back button close the page
+        navigate(`#/episode/${episodesData[index].id}`);
     }
 }
 
 function closeEpisodeView() {
     if (!isEpisodeViewOpen()) return;
     hideEpisodeView();
-    if (history.state && history.state.view === "episode") history.back();
-}
-
-window.addEventListener("popstate", () => {
-    if (history.state && history.state.view === "episode") {
-        const idx = episodeIndexFromHash();
-        if (idx === -1) return;
-        if (idx !== currentIndex) loadEpisode(idx);
-        showEpisodeView();
-    } else {
-        hideEpisodeView();
+    // the video container is shell-owned: move it back out of the view
+    document.querySelector("main.main-content").appendChild(document.getElementById("ev-video"));
+    if (location.hash.startsWith("#/episode")) {
+        navigate("#/");
     }
-});
-
-// a shared link (index.html#episode=ep3) opens that episode on load
-function openFromHash() {
-    const idx = episodeIndexFromHash();
-    if (idx === -1) return;
-
-    // clean entry underneath, so back closes the view instead of leaving the app
-    history.replaceState(null, "", location.pathname + location.search);
-    openEpisode(idx);
 }
+
+// when the browser's back/forward changes the hash, the router dispatches.
+// no separate popstate handler is needed: hash navigation fires hashchange.
 
 // ---------- library and sharing ----------
 
 function syncHeartButtons() {
-    const saved = savedEpisodes.includes(episodesData[currentIndex]);
-    setEpisodeViewSaved(saved);
-    setPlayerBarSaved(saved);
+    const saved = getState().savedEpisodes;
+    const ep = getState().currentEpisode;
+    const savedBool = ep ? saved.includes(ep) : false;
+    setEpisodeViewSaved(savedBool);
+    setPlayerBarSaved(savedBool);
 }
 
 function toggleCurrentSaved() {
-    const ep = episodesData[currentIndex];
+    const ep = getState().currentEpisode;
     if (!ep) return;
 
-    if (savedEpisodes.includes(ep)) {
-        savedEpisodes = savedEpisodes.filter((item) => item !== ep);
+    const saved = [...getState().savedEpisodes];
+    if (saved.includes(ep)) {
+        setState({ savedEpisodes: saved.filter((item) => item !== ep) });
         showToast("Removed from Your Library");
     } else {
-        savedEpisodes.push(ep);
+        setState({ savedEpisodes: [...saved, ep] });
         showToast("Added to Your Library");
     }
 
-    renderSavedList(savedEpisodes, selectEpisode);
+    renderSavedList(getState().savedEpisodes, (member) => {
+        const idx = episodesData.findIndex((e) => e.id === member.episodeId);
+        openEpisode(idx);
+    });
     syncHeartButtons();
 }
 
 async function shareEpisode() {
-    const ep = episodesData[currentIndex];
+    const ep = getState().currentEpisode;
     if (!ep) return;
 
-    const link = `${location.origin}${location.pathname}#episode=${ep.id}`;
+    const link = `${location.origin}${location.pathname}#/episode/${ep.id}`;
 
     try {
         await navigator.clipboard.writeText(link);
@@ -175,11 +176,15 @@ function goHome() {
     closeEpisodeView();
     resetHome();
     setActiveTab("home");
+    navigate("#/");
 }
 
 function selectTab(view) {
     closeEpisodeView();
-    if (view === "home") resetHome();
+    if (view === "home") {
+        resetHome();
+        navigate("#/");
+    }
     setActiveTab(view);
     if (view === "search") focusSearchBox();
 }
@@ -203,20 +208,23 @@ function setupComponents() {
         onBack: closeEpisodeView,
         onToggleSaved: toggleCurrentSaved,
         onShare: shareEpisode,
-        onSelectEpisode: (ep) => loadEpisode(episodesData.indexOf(ep))
+        onSelectEpisode: (ep) => loadEpisodeByIndex(episodesData.indexOf(ep))
     });
 
     setupPlayerBar({
         onTogglePlay: togglePlayback,
-        onPrevious: () => loadEpisode((currentIndex - 1 + episodesData.length) % episodesData.length),
-        onNext: () => loadEpisode((currentIndex + 1) % episodesData.length),
-        onOpen: () => openEpisode(currentIndex),
+        onPrevious: () => loadEpisodeByIndex((currentIndex() - 1 + episodesData.length) % episodesData.length),
+        onNext: () => loadEpisodeByIndex((currentIndex() + 1) % episodesData.length),
+        onOpen: () => openEpisode(currentIndex()),
         onToggleSaved: toggleCurrentSaved
     });
 
     initPlayer({
         container: getVideoContainer(),
-        onPlayingChange: setPlayingUI,
+        onPlayingChange: (isPlaying) => {
+            setState({ isPlaying });
+            setPlayingUI(isPlaying);
+        },
         onProgress: updateProgress,
         onEnded: playNextAfterEnd
     });
@@ -244,20 +252,42 @@ function restorePendingHash() {
         const pending = sessionStorage.getItem(PENDING_HASH_KEY);
         if (!pending) return;
         sessionStorage.removeItem(PENDING_HASH_KEY);
-        history.replaceState(null, "", location.pathname + location.search + pending);
+        location.hash = pending;
     } catch {
         // nothing to restore
     }
 }
 
 function initApp() {
-    showResults();
+    addRoute("/", () => {
+        hideEpisodeView();
+        // the video container is shell-owned: move it back out of the view
+        document.querySelector("main.main-content").appendChild(document.getElementById("ev-video"));
+        setActiveTab("home");
+        resetHome();
+    });
 
-    // fetch the player script early so the first tap feels instant
+    addRoute("/episode/:id", (params) => {
+        const idx = episodeIndexFromId(params.id);
+        if (idx === -1) {
+            navigate("#/");
+            return;
+        }
+        if (idx !== currentIndex()) loadEpisodeByIndex(idx);
+
+        // move the shell-owned video container into the episode view for display
+        const view = document.getElementById("episode-view");
+        const sheet = view.querySelector(".ev-sheet");
+        const video = document.getElementById("ev-video");
+        if (video.parentElement !== sheet) {
+            sheet.insertBefore(video, sheet.firstChild);
+        }
+        showEpisodeView();
+    });
+
     loadYouTubeApi();
-
     restorePendingHash();
-    openFromHash();
+    startRouter();
 }
 
 function showLoadError(error) {

@@ -57,6 +57,15 @@
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
+/* shell-owned: only visible when the episode view is open */
+#ev-video {
+    display: none;
+}
+
+body.episode-open #ev-video {
+    display: block;
+}
+
 .ev-video iframe {
     display: block;
     width: 100%;

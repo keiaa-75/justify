@@ -67,6 +67,9 @@
         <div data-include="components/sidebar/sidebar.html"></div>
 
         <main class="main-content">
+            <!-- shell-owned video container: stays in the DOM across view changes
+                 so audio survives navigation. moved into the episode view when open. -->
+            <div class="ev-video" id="ev-video"></div>
             <div data-include="views/home/home.html"></div>
             <div data-include="views/episode/episode.html"></div>
         </main>
