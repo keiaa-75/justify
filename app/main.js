@@ -83,6 +83,8 @@ function togglePlayback() {
         return;
     }
     togglePlayer();
+    // sync the play/pause icon immediately, without waiting for the YouTube event
+    setPlayingUI(playerIsPlaying());
 }
 
 // continue with the next episode, stop after the last one
@@ -113,8 +115,8 @@ function openEpisode(index) {
 function closeEpisodeView() {
     if (!isEpisodeViewOpen()) return;
     hideEpisodeView();
-    // the video container is shell-owned: move it back out of the view
-    document.querySelector("main.main-content").appendChild(document.getElementById("ev-video"));
+    // the video container stays inside the episode view; we only hide the view
+    // so the YouTube iframe never leaves the DOM and audio keeps playing.
     if (location.hash.startsWith("#/episode")) {
         navigate("#/");
     }
@@ -271,8 +273,7 @@ function restorePendingHash() {
 function initApp() {
     addRoute("/", () => {
         hideEpisodeView();
-        // the video container is shell-owned: move it back out of the view
-        document.querySelector("main.main-content").appendChild(document.getElementById("ev-video"));
+        // the video container stays inside the episode view; hiding the view is enough
         setActiveTab("home");
         resetHome();
     });
@@ -284,26 +285,7 @@ function initApp() {
             return;
         }
         if (idx !== currentIndex()) loadEpisodeByIndex(idx);
-
-        // move the shell-owned video container into the episode view for display
-        const view = document.getElementById("episode-view");
-        const sheet = view.querySelector(".ev-sheet");
-        const video = document.getElementById("ev-video");
-        const backBtn = document.getElementById("ev-back");
-        if (video.parentElement !== sheet) {
-            // insert after the back button so it stays above the video on mobile
-            sheet.insertBefore(video, backBtn.nextSibling);
-        }
         showEpisodeView();
-
-        // sync the play/pause icon with the player's actual state
-        setPlayingUI(getState().isPlaying);
-
-        // if the store says we should be playing but the player is paused,
-        // resume playback (can happen after view close/re-open)
-        if (getState().isPlaying && !playerIsPlaying()) {
-            togglePlayer();
-        }
     });
 
     loadYouTubeApi();
