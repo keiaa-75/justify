@@ -85,6 +85,7 @@ export function showEpisodeView() {
     homeScroll = mainContent.scrollTop;
     view.classList.remove("is-away");
     document.body.classList.add("episode-open");
+    handlers?.onVisibilityChange?.(true);
     scrollEpisodeToTop();
     view.focus({ preventScroll: true });
 }
@@ -94,6 +95,7 @@ export function hideEpisodeView() {
     viewOpen = false;
     view.classList.add("is-away");
     document.body.classList.remove("episode-open");
+    handlers?.onVisibilityChange?.(false);
     mainContent.scrollTop = homeScroll;
 
     if (lastFocused && document.contains(lastFocused)) {

@@ -6,11 +6,18 @@ function formatTime(totalSec) {
     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
-export function setupPlayerBar({ onTogglePlay, onPrevious, onNext, onOpen, onToggleSaved }) {
+export function setupPlayerBar({ onTogglePlay, onPrevious, onNext, onOpen, onMinimize, onToggleSaved }) {
     document.getElementById("main-play-toggle").addEventListener("click", onTogglePlay);
     document.getElementById("prev-btn").addEventListener("click", onPrevious);
     document.getElementById("next-btn").addEventListener("click", onNext);
-    document.getElementById("reopen-embed-btn").addEventListener("click", onOpen);
+    document.getElementById("reopen-embed-btn").addEventListener("click", () => {
+        const button = document.getElementById("reopen-embed-btn");
+        if (button.dataset.action === "minimize") {
+            onMinimize();
+        } else {
+            onOpen();
+        }
+    });
     document.getElementById("now-playing").addEventListener("click", onOpen);
     document.getElementById("bar-heart").addEventListener("click", onToggleSaved);
 }
@@ -26,6 +33,14 @@ export function showNowPlaying(ep) {
 
     document.getElementById("reopen-embed-btn").disabled = false;
     document.body.classList.add("has-player");
+}
+
+export function setPlayerViewAction(isEpisodeOpen) {
+    const button = document.getElementById("reopen-embed-btn");
+    button.textContent = isEpisodeOpen ? "Minimize" : "Open Player";
+    button.dataset.action = isEpisodeOpen ? "minimize" : "open";
+    button.setAttribute("aria-label", isEpisodeOpen ? "Minimize episode view" : "Open episode player");
+    button.title = isEpisodeOpen ? "Minimize episode view" : "Open episode player";
 }
 
 export function setPlayingUI(isPlaying) {

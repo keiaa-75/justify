@@ -11,6 +11,7 @@ import { closeProfileMenu, renderProfile, setupProfileMenu } from "../components
 import { renderSavedList } from "../components/sidebar/sidebar.js";
 import {
     setPlayerBarSaved,
+    setPlayerViewAction,
     setPlayingUI,
     setupPlayerBar,
     showNowPlaying,
@@ -252,6 +253,7 @@ function setupComponents() {
         onBack: closeEpisodeView,
         onToggleSaved: toggleCurrentSaved,
         onShare: shareEpisode,
+        onVisibilityChange: setPlayerViewAction,
         onSelectEpisode: (ep) => loadEpisodeByIndex(episodesData.indexOf(ep))
     });
 
@@ -260,6 +262,7 @@ function setupComponents() {
         onPrevious: () => loadEpisodeByIndex((currentIndex() - 1 + episodesData.length) % episodesData.length),
         onNext: () => loadEpisodeByIndex((currentIndex() + 1) % episodesData.length),
         onOpen: () => openEpisode(currentIndex()),
+        onMinimize: closeEpisodeView,
         onToggleSaved: toggleCurrentSaved
     });
 
