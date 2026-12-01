@@ -7,9 +7,10 @@ Test on a wide screen and on a phone-sized screen (720px wide or less).
 ## Sign-in
 
 - [ ] Visiting the app while signed out opens `#/login` inside the existing document; the browser does not navigate to a separate login page.
-- [ ] The login route fills the viewport and hides the regular app shell.
+- [ ] The login route fills the viewport, hides the regular app shell, and presents the prompt directly on the page without a card.
 - [ ] The Justify mark above the heading uses `assets/favicon-white.svg`.
-- [ ] The Google button shows a black, monochrome G brandmark normally and a white G on hover; the mark has no background shape of its own.
+- [ ] The Google button shows a black, monochrome G brandmark and dark text normally; on hover, both the G and button text turn white, with no background shape behind the G.
+- [ ] The account restriction and first-time sign-in explanation sit as small microcopy at the bottom of the login page.
 - [ ] A verified `@cvsu.edu.ph` Google account signs in and opens Home.
 - [ ] Other accounts are rejected with an error message.
 - [ ] Closing the Google popup shows a message and re-enables the button.

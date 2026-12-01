@@ -635,7 +635,7 @@ body.quiz-open .search-container {
 
 .qz-leaderboard-head {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
     padding: 0 14px 8px;
     font-size: 0.75rem;
@@ -660,7 +660,7 @@ body.quiz-open .search-container {
 
 .qz-leaderboard-row {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
@@ -673,49 +673,6 @@ body.quiz-open .search-container {
 .qz-leaderboard-row.is-me {
     border-color: rgba(169, 146, 125, 0.65);
     background: linear-gradient(180deg, rgba(34, 51, 59, 0.68) 0%, rgba(24, 34, 39, 0.95) 100%);
-}
-
-.qz-leaderboard-rank {
-    font-weight: 800;
-    color: #A9927D;
-    font-variant-numeric: tabular-nums;
-}
-
-.qz-leaderboard-player {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.qz-leaderboard-avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #22333B;
-    border: 1px solid rgba(169, 146, 125, 0.35);
-    color: #F2F4F3;
-    font-size: 0.78rem;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    overflow: hidden;
-}
-
-.qz-leaderboard-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.qz-leaderboard-name {
-    font-weight: 700;
-    color: #F2F4F3;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .qz-leaderboard-pts {

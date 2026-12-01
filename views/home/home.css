@@ -67,12 +67,6 @@
     }
 }
 
-.search-pending {
-    opacity: 0;
-    transform: translateY(18px) scale(0.95);
-    pointer-events: none;
-}
-
 @keyframes searchResultPop {
     0% {
         opacity: 0;
@@ -100,12 +94,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .search-pending {
-        opacity: 1;
-        transform: none;
-        pointer-events: auto;
-    }
-
     .search-reveal,
     .empty-msg:not(.hidden) {
         animation: none;

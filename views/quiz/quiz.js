@@ -7,7 +7,6 @@ import {
     saveQuizScore,
     fetchLeaderboard
 } from "../../services/firebase.js";
-import { getState } from "../../app/store.js";
 import { togglePlayer, playerIsPlaying } from "../../services/player.js";
 
 const SECONDS_PER_QUESTION = 20;
@@ -33,7 +32,6 @@ let points = 0;
 let answered = false;
 let timeLeft = SECONDS_PER_QUESTION;
 let timerInterval = null;
-let currentUser = null;
 let audioCtx = null;
 let confettiRaf = null;
 let confettiParticles = [];
@@ -380,14 +378,6 @@ function goNext() {
     }
 }
 
-function escapeHtml(value) {
-    return String(value ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
-
 function renderLeaderboardRows(rows) {
     if (!leaderboardListEl) return;
 
@@ -396,13 +386,13 @@ function renderLeaderboardRows(rows) {
         return;
     }
 
-    const activeUid = currentUser?.uid || auth.currentUser?.uid;
-
+    const activeUid = auth.currentUser?.uid;
+    
     leaderboardListEl.innerHTML = rows
         .map((row, index) => {
             const isMe = activeUid && row.uid === activeUid ? " is-me" : "";
             const safeName = String(row.name || "Student").replace(/</g, "&lt;");
-            const accuracy = `${row.rightCount ?? row.score ?? 0}/${row.total ?? 10}`;
+            const accuracy = `${row.rawScore ?? row.rightCount ?? row.score ?? 0}/${row.total ?? 10}`;
             const pts = `${row.points ?? 0} pts`;
 
             return `
@@ -445,16 +435,13 @@ async function finishQuiz() {
     }
 
     try {
-        const user = getState().user;
-        if (user) {
-            await saveQuizScore({
-                score: rightCount,
-                points,
-                total: deck.length,
-                rightCount,
-                wrongCount
-            });
-        }
+        await saveQuizScore({
+            rawScore: rightCount,
+            points,
+            total: deck.length,
+            rightCount,
+            wrongCount
+        });
     } catch (err) {
         console.error("Failed to save quiz score:", err);
     }

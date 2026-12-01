@@ -10,14 +10,12 @@ import {
 import {
     getFirestore,
     doc,
-    setDoc,
-    getDoc,
+    runTransaction,
     collection,
     query,
     orderBy,
     limit,
     getDocs,
-    onSnapshot,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -33,17 +31,11 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+const db = getFirestore(app);
 
 export const ALLOWED_DOMAIN = "cvsu.edu.ph";
 
 // ui-level check only; the firestore security rules do the real enforcement
-
-export async function getQuizScoreEntry(uid = auth.currentUser?.uid) {
-    if (!uid) return null;
-    const snap = await getDoc(doc(db, LEADERBOARD_COLLECTION, uid));
-    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
-}
 
 export function isAllowedUser(user) {
     if (!user || !user.email || !user.emailVerified) return false;
@@ -81,23 +73,29 @@ export function watchAuth(callback) {
 }
 const LEADERBOARD_COLLECTION = "quizLeaderboard";
 
-export async function hasSubmittedQuizScore(uid = auth.currentUser?.uid) {
-    if (!uid) return false;
-    const snap = await getDoc(doc(db, LEADERBOARD_COLLECTION, uid));
-    return snap.exists();
-}
-
-// Saves final score once per user (no retakes overwriting/duplicating)
-export async function saveQuizScore({ score, total, rightCount, wrongCount, points }) {
+// Saves the raw quiz result and its computed points once per user.
+// The transaction prevents simultaneous submissions from overwriting the first result.
+export async function saveQuizScore({ rawScore, total, rightCount = rawScore, wrongCount = total - rawScore, points }) {
     const user = auth.currentUser;
     if (!user || !isAllowedUser(user)) return { saved: false, reason: "not-allowed" };
 
-    const userRef = doc(db, LEADERBOARD_COLLECTION, user.uid);
-    const existing = await getDoc(userRef);
-    if (existing.exists()) {
-        return { saved: false, reason: "already-submitted", entry: existing.data() };
+    if (
+        !Number.isSafeInteger(rawScore) ||
+        !Number.isSafeInteger(total) ||
+        !Number.isSafeInteger(rightCount) ||
+        !Number.isSafeInteger(wrongCount) ||
+        !Number.isSafeInteger(points) ||
+        total < 1 ||
+        rawScore < 0 ||
+        rawScore > total ||
+        rightCount !== rawScore ||
+        wrongCount !== total - rawScore ||
+        points < 0
+    ) {
+        throw new TypeError("Invalid quiz score payload.");
     }
 
+    const userRef = doc(db, LEADERBOARD_COLLECTION, user.uid);
     const displayName =
         user.displayName?.trim() ||
         user.email.split("@")[0];
@@ -107,16 +105,25 @@ export async function saveQuizScore({ score, total, rightCount, wrongCount, poin
         name: displayName,
         photoURL: user.photoURL || "",
         email: user.email,
-        score,
-        points: points ?? score * 100,
-        total,
-        rightCount,
+        rawScore,
+        // Keep the existing fields so current leaderboard readers remain compatible.
+        score: rawScore,
+        rightCount: rawScore,
         wrongCount,
+        total,
+        points,
         submittedAt: serverTimestamp()
     };
 
-    await setDoc(userRef, payload);
-    return { saved: true, entry: payload };
+    return runTransaction(db, async (transaction) => {
+        const existing = await transaction.get(userRef);
+        if (existing.exists()) {
+            return { saved: false, reason: "already-submitted", entry: existing.data() };
+        }
+
+        transaction.set(userRef, payload);
+        return { saved: true, entry: payload };
+    });
 }
 
 function mapLeaderboardDocs(snap) {
@@ -131,19 +138,4 @@ export async function fetchLeaderboard(maxRows = 20) {
     );
     const snap = await getDocs(q);
     return mapLeaderboardDocs(snap);
-}
-
-export function watchLeaderboard(callback, onError, maxRows = 20) {
-    const q = query(
-        collection(db, LEADERBOARD_COLLECTION),
-        orderBy("points", "desc"),
-        limit(maxRows)
-    );
-    return onSnapshot(
-        q,
-        (snap) => callback(mapLeaderboardDocs(snap)),
-        (err) => {
-            if (onError) onError(err);
-        }
-    );
 }

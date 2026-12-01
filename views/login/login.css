@@ -1,4 +1,4 @@
-/* Login is a full-page SPA route; all selectors stay inside the login view. */
+/* Login is a full-page SPA route; it uses the page itself as its surface. */
 .login-view {
     display: none;
     position: fixed;
@@ -6,16 +6,16 @@
     z-index: 1000;
     min-height: 100vh;
     min-height: 100dvh;
-    place-items: center;
+    grid-template-rows: minmax(24px, 1fr) auto minmax(24px, 1fr);
+    justify-items: center;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding:
         max(24px, env(safe-area-inset-top, 0px))
-        max(16px, env(safe-area-inset-right, 0px))
+        max(20px, env(safe-area-inset-right, 0px))
         max(24px, env(safe-area-inset-bottom, 0px))
-        max(16px, env(safe-area-inset-left, 0px));
-    background-color: var(--black);
-    background-image: radial-gradient(circle at 50% -10%, var(--jet-black) 0%, var(--black) 62%);
-    background-repeat: no-repeat;
+        max(20px, env(safe-area-inset-left, 0px));
+    background: var(--black);
     color: var(--white-smoke);
 }
 
@@ -29,27 +29,22 @@ body[data-route="login"] .login-view {
     display: grid;
 }
 
-.login-card {
-    width: 100%;
-    max-width: 440px;
-    padding: 44px 40px 36px;
-    border: 1px solid rgba(94, 80, 63, 0.35);
-    border-radius: 14px;
-    background: var(--surface-dark);
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+.login-content {
+    grid-row: 2;
+    align-self: center;
+    width: min(100%, 380px);
     text-align: center;
-    animation: login-card-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .login-brandmark {
     display: block;
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     margin: 0 auto 22px;
     object-fit: contain;
 }
 
-.login-card h1 {
+.login-content h1 {
     margin-bottom: 28px;
     font-size: clamp(1.6rem, 1.2rem + 2vw, 2rem);
     font-weight: 800;
@@ -68,31 +63,37 @@ body[data-route="login"] .login-view {
     text-align: left;
 }
 
-.login-view .hidden {
-    display: none !important;
-}
-
 .google-btn {
     display: flex;
     width: 100%;
-    min-height: 48px;
+    min-height: 52px;
     align-items: center;
     justify-content: center;
     gap: 12px;
     padding: 0 20px;
-    border: none;
+    border: 1px solid transparent;
     border-radius: 999px;
     background: var(--white-smoke);
     color: var(--black);
     font-size: 0.95rem;
     font-weight: 700;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s, transform 0.2s;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.google-btn:hover:not(:disabled),
+.google-btn:focus-visible {
+    background: var(--stone-brown);
+    color: #FFFFFF;
 }
 
 .google-btn:hover:not(:disabled) {
-    transform: scale(1.02);
-    background: var(--dusty-taupe);
+    transform: translateY(-1px);
+}
+
+.google-btn:hover:not(:disabled) #google-btn-label,
+.google-btn:focus-visible #google-btn-label {
+    color: #FFFFFF;
 }
 
 .google-btn:disabled {
@@ -114,7 +115,8 @@ body[data-route="login"] .login-view {
     transition: color 0.2s ease;
 }
 
-.google-btn:hover:not(:disabled) .g-logo {
+.google-btn:hover:not(:disabled) .g-logo,
+.google-btn:focus-visible .g-logo {
     color: #FFFFFF;
 }
 
@@ -137,17 +139,19 @@ body[data-route="login"] .login-view {
     display: none;
 }
 
-.domain-note {
-    margin-top: 18px;
-    color: var(--text-muted);
-    font-size: 0.85rem;
+.login-microcopy {
+    grid-row: 3;
+    align-self: end;
+    justify-self: center;
+    width: min(100%, 520px);
+    padding-top: 28px;
+    text-align: center;
 }
 
-.login-lock-icon {
-    --icon-size: 16px;
-    margin-right: 4px;
-    color: var(--dusty-taupe);
-    vertical-align: -3px;
+.domain-note {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
 }
 
 .domain-note strong {
@@ -155,28 +159,11 @@ body[data-route="login"] .login-view {
     font-weight: 700;
 }
 
-.login-divider {
-    height: 1px;
-    margin: 28px 0 22px;
-    border: 0;
-    background: rgba(242, 244, 243, 0.12);
-}
-
 .login-help {
+    margin-top: 6px;
     color: var(--text-muted);
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     line-height: 1.5;
-}
-
-@keyframes login-card-rise {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 @keyframes login-spinner {
@@ -186,19 +173,19 @@ body[data-route="login"] .login-view {
 }
 
 @media (max-width: 480px) {
-    .login-card {
-        padding: 24px 4px;
-        border: none;
-        background: transparent;
-        box-shadow: none;
+    .login-view {
+        padding-right: max(18px, env(safe-area-inset-right, 0px));
+        padding-left: max(18px, env(safe-area-inset-left, 0px));
+    }
+
+    .login-brandmark {
+        width: 52px;
+        height: 52px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .login-card {
-        animation: none;
-    }
-
+    .google-btn,
     .g-logo {
         transition: none;
     }

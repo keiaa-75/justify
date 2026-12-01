@@ -24,18 +24,6 @@
     flex-shrink: 0;
 }
 
-.ev-member-chip-fallback {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: rgba(169, 146, 125, 0.18);
-    color: var(--dusty-taupe);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
 .ev-member-info {
     display: flex;
     flex-direction: column;

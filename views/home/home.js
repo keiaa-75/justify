@@ -4,7 +4,6 @@ import { membersData } from "../../data/members.js";
 import { setupCarousel } from "../../components/carousel/carousel.js";
 import { createEpisodeCard } from "../../components/episode-card/episode-card.js";
 import { createMemberCard } from "../../components/member-card/member-card.js";
-import { renderSavedList } from "../../components/sidebar/sidebar.js";
 import { getState } from "../../app/store.js";
 
 let episodeCarousel = null;
