@@ -1,5 +1,6 @@
 // the dedicated search view: live results as you type.
-// episodes and members are rendered as a clickable list.
+// episodes and members are rendered as a Spotify-style list row:
+// cover art on the left, title and subtitle in the middle, three-dot menu on the right.
 import { episodesData } from "../../data/episodes.js";
 import { membersData } from "../../data/members.js";
 
@@ -47,17 +48,63 @@ export function showSearchResults(query) {
 
     resultsList.replaceChildren(
         ...results.map((item) => {
-            const el = document.createElement("div");
-            el.className = "search-result-item";
-            el.textContent = item.__type === "episode" ? item.title : item.name;
-            el.addEventListener("click", () => {
+            const row = document.createElement("div");
+            row.className = "search-result-item";
+            row.tabIndex = 0;
+            row.setAttribute("role", "button");
+            row.setAttribute("aria-label", item.__type === "episode" ? item.title : item.name);
+
+            // cover art
+            const cover = document.createElement("img");
+            cover.className = "search-cover";
+            cover.src = item.__type === "episode" ? item.cover : item.avatar;
+            cover.alt = "";
+            cover.loading = "lazy";
+            cover.onerror = () => {
+                cover.src = "assets/favicon.svg";
+            };
+
+            // text content
+            const textWrap = document.createElement("div");
+            textWrap.className = "search-text";
+
+            const title = document.createElement("div");
+            title.className = "search-title";
+            title.textContent = item.__type === "episode" ? item.title : item.name;
+
+            const subtitle = document.createElement("div");
+            subtitle.className = "search-subtitle";
+            if (item.__type === "episode") {
+                subtitle.textContent = `Episode • ${item.speaker}`;
+            } else {
+                subtitle.textContent = item.role;
+            }
+
+            textWrap.appendChild(title);
+            textWrap.appendChild(subtitle);
+
+            // three-dot menu
+            const menu = document.createElement("button");
+            menu.className = "search-menu";
+            menu.setAttribute("aria-label", "More options");
+            menu.innerHTML = '<span class="icon">more_vert</span>';
+            menu.addEventListener("click", (event) => {
+                event.stopPropagation();
+            });
+
+            row.appendChild(cover);
+            row.appendChild(textWrap);
+            row.appendChild(menu);
+
+            row.addEventListener("click", () => {
                 if (item.__type === "episode") {
                     handlers.onSelectEpisode(item);
                 } else {
                     handlers.onSelectMember(item);
                 }
             });
-            return el;
+
+            return row;
         })
     );
 }
