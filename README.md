@@ -26,17 +26,6 @@ python3 -m http.server 8000 --bind 0.0.0.0
 
 Do not open `index.html` by double-clicking it. The app uses JavaScript modules, which browsers block on `file://` pages.
 
-## Sign-in and routes
-
-The app uses Firebase Authentication with Google sign-in. Only verified `@cvsu.edu.ph` accounts are allowed.
-
-- `#/login` is the public, full-page login route.
-- `#/`, `#/search`, `#/library`, `#/quiz`, and `#/episode/:id` are protected routes.
-- A protected deep link is restored after sign-in when the session was missing or expired.
-- Explicit logout clears the saved destination, so the next successful sign-in always opens Home.
-
-Firebase auth state is observed once by `app/main.js` and synchronized to the shared store (`user` and `authStatus`). The login view initiates sign-in but does not maintain a separate auth observer or redirect to another HTML document.
-
 ## Test on another device
  
 `--bind 0.0.0.0` lets other devices on the same network reach your server.
