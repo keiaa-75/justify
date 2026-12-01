@@ -19,6 +19,7 @@ import {
 import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
 import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
+import { setupSearchView, showSearchResults } from "../views/search/search.js";
 import {
     getVideoContainer,
     hideEpisodeView,
@@ -182,6 +183,7 @@ function resetHome() {
 function search(query) {
     closeEpisodeView();
     setState({ searchQuery: query });
+    showSearchResults(query);
     navigate("#/search");
 }
 
@@ -216,6 +218,11 @@ function setupComponents() {
         onSelectEpisode: selectEpisode,
         onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
         onShowAll: resetHome
+    });
+
+    setupSearchView({
+        onSelectEpisode: selectEpisode,
+        onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
     });
 
     setupEpisodeView({
@@ -284,8 +291,7 @@ function initApp() {
         hideEpisodeView();
         setActiveTab("search");
         const query = getState().searchQuery || "";
-        showResults(query);
-        animateResults();
+        showSearchResults(query);
         focusSearchBox();
     });
 
