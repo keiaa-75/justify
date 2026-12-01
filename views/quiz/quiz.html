@@ -1,24 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Justify — Quiz</title>
-    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=close,play_arrow,refresh,schedule,shuffle,timer&amp;display=block" rel="stylesheet" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/quiz.css" />
-</head>
-<body class="qz-body">
-
+<section id="quiz-view" class="quiz-view is-away" aria-labelledby="quiz-heading">
     <header class="qz-topbar">
         <div class="qz-topbar-left">
-            <a href="index.html" class="qz-icon-btn" aria-label="Close quiz" title="Back to Justify">
+            <button type="button" class="qz-close-btn" id="quiz-close" aria-label="Close quiz" title="Back to Justify">
                 <span class="icon" aria-hidden="true">close</span>
-            </a>
+            </button>
             <span class="qz-badge" id="qz-status-pill">10 Questions</span>
         </div>
 
@@ -116,7 +101,7 @@
             <h2 class="qz-results-score" id="qz-results-score">0 / 10</h2>
             <p class="qz-results-msg" id="qz-results-msg"></p>
             <div class="qz-results-actions">
-                <a href="index.html" class="qz-back-link">Back to Justify</a>
+                <button type="button" class="qz-back-btn" id="quiz-back-to-home">Back to Justify</button>
             </div>
 
             <div class="qz-leaderboard" id="qz-leaderboard-wrap">
@@ -135,7 +120,4 @@
             </div>
         </section>
     </main>
-
-    <script type="module" src="js/quiz.js"></script>
-</body>
-</html>
+</section>

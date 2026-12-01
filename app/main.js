@@ -20,6 +20,7 @@ import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
 import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
 import { setupSearchView, showSearchResults } from "../views/search/search.js";
+import { setupQuizView, showQuizView, hideQuizView } from "../views/quiz/quiz.js";
 import {
     getVideoContainer,
     hideEpisodeView,
@@ -209,7 +210,7 @@ function selectTab(view) {
 
 // runs once, after every html file has been included
 function setupComponents() {
-    setupTopbar({ onHome: goHome });
+    setupTopbar({ onHome: goHome, onQuiz: () => navigate("#/quiz") });
     setupSearchBox({ onSearch: search, onClear: resetHome });
     setupProfileMenu({ onLogout: signOutUser });
     setupTabbar({ onSelect: selectTab });
@@ -223,6 +224,10 @@ function setupComponents() {
     setupSearchView({
         onSelectEpisode: selectEpisode,
         onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
+    });
+
+    setupQuizView({
+        onClose: () => navigate("#/")
     });
 
     setupEpisodeView({
@@ -282,13 +287,14 @@ function restorePendingHash() {
 function initApp() {
     addRoute("/", () => {
         hideEpisodeView();
-        // the video container stays inside the episode view; hiding the view is enough
+        hideQuizView();
         setActiveTab("home");
         resetHome();
     });
 
     addRoute("/search", () => {
         hideEpisodeView();
+        hideQuizView();
         setActiveTab("search");
         const query = getState().searchQuery || "";
         showSearchResults(query);
@@ -297,11 +303,18 @@ function initApp() {
 
     addRoute("/library", () => {
         hideEpisodeView();
+        hideQuizView();
         setActiveTab("library");
         showLibrary();
     });
 
+    addRoute("/quiz", () => {
+        hideEpisodeView();
+        showQuizView();
+    });
+
     addRoute("/episode/:id", (params) => {
+        hideQuizView();
         const idx = episodeIndexFromId(params.id);
         if (idx === -1) {
             navigate("#/");

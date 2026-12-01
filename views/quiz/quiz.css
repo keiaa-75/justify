@@ -2,7 +2,7 @@
    #0A0908 (black), #22333B (dark slate-teal), #F2F4F3 (white smoke),
    #A9927D (dusty taupe), #5E503F (walnut) */
 
-.qz-body {
+#quiz-view {
     height: 100dvh;
     min-height: 100dvh;
     margin: 0;
@@ -15,6 +15,20 @@
     flex-direction: column;
     overflow: hidden;
     box-sizing: border-box;
+}
+
+/* hidden, not removed, so timers and state can be cleaned up properly */
+#quiz-view.is-away {
+    display: none;
+}
+
+/* hide chrome when the full-page quiz is open */
+body.quiz-open .sidebar {
+    display: none;
+}
+
+body.quiz-open .tabbar {
+    display: none;
 }
 
 /* Full-width Wayground topbar */
@@ -36,7 +50,7 @@
     gap: 10px;
 }
 
-.qz-icon-btn {
+.qz-close-btn {
     width: 40px;
     height: 40px;
     border-radius: 10px;
@@ -46,11 +60,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-decoration: none;
     transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    cursor: pointer;
 }
 
-.qz-icon-btn:hover {
+.qz-close-btn:hover {
     background: #22333B;
     border-color: rgba(169, 146, 125, 0.45);
     transform: translateY(-1px);
@@ -544,21 +558,21 @@
     gap: 10px;
 }
 
-.qz-back-link {
+.qz-back-btn {
     height: 48px;
     border-radius: 12px;
     background: rgba(242, 244, 243, 0.05);
     border: 1px solid rgba(242, 244, 243, 0.1);
     color: #F2F4F3;
     font-weight: 700;
-    text-decoration: none;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     transition: background 0.16s ease, border-color 0.16s ease;
 }
 
-.qz-back-link:hover {
+.qz-back-btn:hover {
     background: #22333B;
     border-color: rgba(169, 146, 125, 0.4);
 }
@@ -699,12 +713,12 @@
     z-index: 40;
 }
 
-.qz-body .hidden {
+#quiz-view .hidden {
     display: none;
 }
 
 @media (max-width: 860px) {
-    .qz-body {
+    #quiz-view {
         height: auto;
         min-height: 100dvh;
         overflow-y: auto;

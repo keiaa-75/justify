@@ -1,40 +1,29 @@
-import { questions } from "../data/quiz-questions.js";
+// the quiz view: live quiz with timer, scoring, confetti, and leaderboard.
+// full-page view that pauses the podcast while open.
+//   onClose()  called when the user closes the quiz
+import { questions } from "../../data/quiz-questions.js";
 import {
     auth,
-    watchAuth,
-    isAllowedUser,
     saveQuizScore,
     fetchLeaderboard
-} from "../services/firebase.js";
+} from "../../services/firebase.js";
+import { getState, setState } from "../../app/store.js";
+import { togglePlayer, playerIsPlaying } from "../../services/player.js";
 
 const SECONDS_PER_QUESTION = 20;
 
-const lobbyEl = document.getElementById("qz-lobby");
-const stageEl = document.getElementById("qz-stage");
-const resultsEl = document.getElementById("qz-results");
+// --- DOM refs (queried lazily in showQuizView) ---
 
-const startBtn = document.getElementById("qz-start-btn");
-const nextBtn = document.getElementById("qz-next-btn");
+let lobbyEl, stageEl, resultsEl;
+let startBtn, nextBtn;
+let toggleTimerEl, toggleShuffleEl;
+let statusPillEl, scoreLiveEl, timerPillEl, timerTextEl, timerFillEl;
+let stepLabelEl, questionTextEl, choiceButtons, feedbackTextEl;
+let resultsScoreEl, resultsMsgEl, leaderboardListEl, leaderboardCountEl;
 
-const toggleTimerEl = document.getElementById("qz-toggle-timer");
-const toggleShuffleEl = document.getElementById("qz-toggle-shuffle");
+let quizStarted = false;
 
-const statusPillEl = document.getElementById("qz-status-pill");
-const scoreLiveEl = document.getElementById("qz-score-live");
-const timerPillEl = document.getElementById("qz-timer-pill");
-const timerTextEl = document.getElementById("qz-timer-text");
-const timerFillEl = document.getElementById("qz-timer-fill");
-
-const stepLabelEl = document.getElementById("qz-question-step");
-const questionTextEl = document.getElementById("qz-question-text");
-const choiceButtons = Array.from(document.querySelectorAll(".qz-choice"));
-const feedbackTextEl = document.getElementById("qz-feedback-text");
-
-const resultsScoreEl = document.getElementById("qz-results-score");
-const resultsMsgEl = document.getElementById("qz-results-msg");
-const leaderboardListEl = document.getElementById("qz-leaderboard-list");
-const leaderboardCountEl = document.getElementById("qz-leaderboard-count");
-
+// --- state ---
 let deck = [];
 let currentIndex = 0;
 let rightCount = 0;
@@ -49,6 +38,7 @@ let confettiRaf = null;
 let confettiParticles = [];
 
 // --- Web Audio Cues ---
+
 function getAudioContext() {
     if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -125,6 +115,7 @@ function playClockTick(urgent = false) {
 }
 
 // --- Confetti Burst ---
+
 function getConfettiCanvas() {
     let canvas = document.getElementById("qz-confetti-canvas");
     if (!canvas) {
@@ -208,6 +199,7 @@ function launchRightAnswerConfetti(originEl) {
 }
 
 // --- Timer ---
+
 function formatSeconds(sec) {
     const s = Math.max(0, sec);
     const mins = Math.floor(s / 60);
@@ -276,6 +268,7 @@ function startTimer() {
 }
 
 // --- Quiz Flow ---
+
 function buildQuestionDeck() {
     const list = questions.map((item) => ({
         ...item,
@@ -459,7 +452,8 @@ async function finishQuiz() {
     }
 
     try {
-        if (currentUser && isAllowedUser(currentUser)) {
+        const user = getState().user;
+        if (user) {
             await saveQuizScore({
                 score: rightCount,
                 points,
@@ -475,28 +469,109 @@ async function finishQuiz() {
     await refreshLeaderboard();
 }
 
-// --- Event Listeners ---
-startBtn?.addEventListener("click", startQuiz);
-nextBtn?.addEventListener("click", goNext);
+// --- Cleanup ---
 
-toggleTimerEl?.addEventListener("change", () => {
-    if (!stageEl.classList.contains("hidden") && !answered) {
-        startTimer();
-    } else {
-        renderTimerDisplay();
+function cleanup() {
+    stopTimer();
+    if (confettiRaf) {
+        cancelAnimationFrame(confettiRaf);
+        confettiRaf = null;
     }
-});
+    const canvas = document.getElementById("qz-confetti-canvas");
+    if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+    confettiParticles = [];
+}
 
-choiceButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.choice);
-        handleAnswer(idx);
+// --- setup / show / hide ---
+
+//   onClose()  called when the user closes the quiz
+export function setupQuizView({ onClose }) {
+    // cache DOM refs
+    lobbyEl = document.getElementById("qz-lobby");
+    stageEl = document.getElementById("qz-stage");
+    resultsEl = document.getElementById("qz-results");
+
+    startBtn = document.getElementById("qz-start-btn");
+    nextBtn = document.getElementById("qz-next-btn");
+
+    toggleTimerEl = document.getElementById("qz-toggle-timer");
+    toggleShuffleEl = document.getElementById("qz-toggle-shuffle");
+
+    statusPillEl = document.getElementById("qz-status-pill");
+    scoreLiveEl = document.getElementById("qz-score-live");
+    timerPillEl = document.getElementById("qz-timer-pill");
+    timerTextEl = document.getElementById("qz-timer-text");
+    timerFillEl = document.getElementById("qz-timer-fill");
+
+    stepLabelEl = document.getElementById("qz-question-step");
+    questionTextEl = document.getElementById("qz-question-text");
+    choiceButtons = Array.from(document.querySelectorAll(".qz-choice"));
+    feedbackTextEl = document.getElementById("qz-feedback-text");
+
+    resultsScoreEl = document.getElementById("qz-results-score");
+    resultsMsgEl = document.getElementById("qz-results-msg");
+    leaderboardListEl = document.getElementById("qz-leaderboard-list");
+    leaderboardCountEl = document.getElementById("qz-leaderboard-count");
+
+    // close button
+    document.getElementById("quiz-close")?.addEventListener("click", () => {
+        cleanup();
+        onClose();
     });
-});
 
-watchAuth((user) => {
-    currentUser = user;
-});
+    // back to home from results
+    document.getElementById("quiz-back-to-home")?.addEventListener("click", () => {
+        cleanup();
+        onClose();
+    });
 
-statusPillEl.textContent = `${questions.length} Questions`;
-renderTimerDisplay();
+    startBtn?.addEventListener("click", startQuiz);
+    nextBtn?.addEventListener("click", goNext);
+
+    toggleTimerEl?.addEventListener("change", () => {
+        if (!stageEl.classList.contains("hidden") && !answered) {
+            startTimer();
+        } else {
+            renderTimerDisplay();
+        }
+    });
+
+    choiceButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.choice);
+            handleAnswer(idx);
+        });
+    });
+}
+
+export function showQuizView() {
+    const view = document.getElementById("quiz-view");
+    view.classList.remove("is-away");
+    document.body.classList.add("quiz-open");
+
+    // pause the podcast automatically
+    if (playerIsPlaying()) {
+        togglePlayer();
+    }
+
+    // show lobby, reset state
+    lobbyEl.classList.remove("hidden");
+    stageEl.classList.add("hidden");
+    resultsEl.classList.add("hidden");
+
+    statusPillEl.textContent = `${questions.length} Questions`;
+    renderTimerDisplay();
+
+    quizStarted = true;
+}
+
+export function hideQuizView() {
+    const view = document.getElementById("quiz-view");
+    view.classList.add("is-away");
+    document.body.classList.remove("quiz-open");
+    cleanup();
+    quizStarted = false;
+}
