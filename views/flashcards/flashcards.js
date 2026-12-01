@@ -1,8 +1,10 @@
 import { flashcards as deck } from "../../data/flashcards.js";
+import { setHeartState } from "../../components/heart-button/heart-button.js";
 
 let order = shuffledOrder();
 let position = 0;
 let flipped = false;
+let handlers = {};
 
 function shuffledOrder() {
     const result = deck.map((_card, index) => index);
@@ -44,8 +46,21 @@ function renderCard() {
     document.getElementById("flashcards-progress").setAttribute("aria-valuenow", String(position + 1));
     document.getElementById("flashcard-previous").disabled = position === 0;
     document.getElementById("flashcard-next").disabled = position === order.length - 1;
+    setHeartState(
+        document.getElementById("flashcard-save"),
+        Boolean(handlers.isSaved?.("flashcard", current.id))
+    );
     setFlipped(false);
     card.focus({ preventScroll: true });
+}
+
+export function refreshFlashcardSavedState() {
+    const current = currentCard();
+    if (!current) return;
+    setHeartState(
+        document.getElementById("flashcard-save"),
+        Boolean(handlers.isSaved?.("flashcard", current.id))
+    );
 }
 
 function finishSession() {
@@ -76,8 +91,16 @@ function resetStudy() {
     renderCard();
 }
 
-export function setupFlashcardsView({ onBack }) {
-    document.getElementById("flashcards-back").addEventListener("click", onBack || (() => {}));
+export function setupFlashcardsView(settings = {}) {
+    handlers = settings;
+    document.getElementById("flashcards-back").addEventListener("click", handlers.onBack || (() => {}));
+    document.getElementById("flashcard-save").addEventListener("click", () => {
+        const current = currentCard();
+        const saved = handlers.onToggleSaved?.("flashcard", current.id);
+        if (typeof saved === "boolean") {
+            setHeartState(document.getElementById("flashcard-save"), saved);
+        }
+    });
     document.getElementById("flashcard-card").addEventListener("click", () => setFlipped(!flipped));
     document.getElementById("flashcard-previous").addEventListener("click", () => {
         if (position > 0) {
@@ -102,7 +125,19 @@ export function setupFlashcardsView({ onBack }) {
     renderCard();
 }
 
-export function showFlashcardsView() {
+export function showFlashcardsView(cardId = null) {
     document.body.dataset.view = "flashcards";
+
+    if (cardId) {
+        const target = deck.findIndex((card) => card.id === cardId);
+        if (target >= 0) {
+            order = [target, ...order.filter((index) => index !== target)];
+            position = 0;
+            document.getElementById("flashcards-complete").classList.add("hidden");
+            document.getElementById("flashcards-study-area").classList.remove("hidden");
+        }
+    }
+
+    renderCard();
     document.querySelector(".main-content")?.scrollTo(0, 0);
 }

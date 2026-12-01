@@ -320,3 +320,8 @@ body.episode-open #ev-video {
         transition: none;
     }
 }
+
+
+@media (min-width: 721px) {
+    body.episode-open .library-view { display: none; }
+}

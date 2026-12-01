@@ -1,0 +1,152 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isCvSUStudent() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower().matches(
+          '[^@]+@cvsu[.]edu[.]ph'
+        );
+    }
+
+    function validQuizResult(uid) {
+      return request.resource.data.keys().hasAll([
+          'uid',
+          'name',
+          'photoURL',
+          'rawScore',
+          'score',
+          'rightCount',
+          'wrongCount',
+          'total',
+          'points',
+          'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'name',
+          'photoURL',
+          'rawScore',
+          'score',
+          'rightCount',
+          'wrongCount',
+          'total',
+          'points',
+          'submittedAt'
+        ])
+
+        // Document ownership
+        && uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+
+        // Profile fields
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 100
+        && request.resource.data.photoURL is string
+        && request.resource.data.photoURL.size() <= 2048
+
+        // Score field types
+        && request.resource.data.rawScore is int
+        && request.resource.data.score is int
+        && request.resource.data.points is int
+        && request.resource.data.total is int
+        && request.resource.data.rightCount is int
+        && request.resource.data.wrongCount is int
+
+        // Score consistency
+        && request.resource.data.total > 0
+        && request.resource.data.rawScore >= 0
+        && request.resource.data.rawScore <= request.resource.data.total
+        && request.resource.data.score == request.resource.data.rawScore
+        && request.resource.data.rightCount == request.resource.data.rawScore
+        && request.resource.data.wrongCount ==
+          request.resource.data.total - request.resource.data.rawScore
+
+        // Points sanity checks
+        && request.resource.data.points >=
+          request.resource.data.rawScore * 100
+        && request.resource.data.points <=
+          request.resource.data.rawScore * 200
+
+        // Server-generated submission timestamp
+        && request.resource.data.submittedAt is timestamp
+        && request.resource.data.submittedAt == request.time;
+    }
+
+    function validLibraryItem(libraryItemId) {
+      return request.resource.data.keys().hasAll([
+          'type',
+          'itemId',
+          'savedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'type',
+          'itemId',
+          'savedAt'
+        ])
+
+        // Only the four supported Library content types can be saved.
+        && request.resource.data.type in [
+          'episode',
+          'figure',
+          'profile',
+          'flashcard'
+        ]
+
+        // Content references must be well-formed and match their document key.
+        && request.resource.data.itemId is string
+        && request.resource.data.itemId.size() > 0
+        && request.resource.data.itemId.size() <= 128
+        && libraryItemId ==
+          request.resource.data.type + '_' + request.resource.data.itemId
+
+        // The client must use a server-generated timestamp.
+        && request.resource.data.savedAt is timestamp
+        && request.resource.data.savedAt == request.time;
+    }
+
+    match /quizLeaderboard/{uid} {
+
+      // Students can retrieve only their own individual document.
+      allow get: if isCvSUStudent()
+        && uid == request.auth.uid;
+
+      // Allow leaderboard queries with a maximum of 20 entries.
+      allow list: if isCvSUStudent()
+        && request.query.limit != null
+        && request.query.limit <= 20;
+
+      // One immutable submission per Firebase UID.
+      allow create: if isCvSUStudent()
+        && validQuizResult(uid);
+
+      allow update, delete: if false;
+    }
+
+    match /users/{uid}/library/{libraryItemId} {
+
+      // Students may read only their own saved items.
+      allow get: if isCvSUStudent()
+        && request.auth.uid == uid;
+
+      // The client reads Library items in pages of at most 100 documents.
+      allow list: if isCvSUStudent()
+        && request.auth.uid == uid
+        && request.query.limit != null
+        && request.query.limit <= 100;
+
+      // A student may save or refresh only valid references in their own Library.
+      allow create, update: if isCvSUStudent()
+        && request.auth.uid == uid
+        && validLibraryItem(libraryItemId);
+
+      // A student may remove items only from their own Library.
+      allow delete: if isCvSUStudent()
+        && request.auth.uid == uid;
+    }
+  }
+}

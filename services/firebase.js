@@ -17,7 +17,10 @@ import {
     orderBy,
     limit,
     getDocs,
-    serverTimestamp
+    serverTimestamp,
+    setDoc,
+    deleteDoc,
+    startAfter
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 // these values identify the project and are not secrets; access is enforced by auth and security rules
@@ -162,4 +165,155 @@ export async function fetchLeaderboard(maxRows = 20) {
     );
     const snap = await getDocs(q);
     return mapLeaderboardDocs(snap);
+}
+
+
+// User Library: saved episodes, figures, profiles, and flashcards.
+// Firestore is the only ongoing persistence layer for saved items.
+const LIBRARY_ITEM_TYPES = new Set(["episode", "figure", "profile", "flashcard"]);
+const LIBRARY_QUERY_LIMIT = 100;
+const LEGACY_LIBRARY_PREFIX = "justify:library:v1:";
+const LEGACY_PROFILE_PREFIX = "justify:profile-favorite:";
+
+function requireLibraryUser(uid) {
+    const user = auth.currentUser;
+    if (!user || user.uid !== uid || !isAllowedUser(user)) {
+        throw new Error("An eligible signed-in user is required to access Your Library.");
+    }
+    return user;
+}
+
+function isValidLibraryItem(type, itemId) {
+    return LIBRARY_ITEM_TYPES.has(type)
+        && typeof itemId === "string"
+        && itemId.trim().length > 0
+        && itemId.length <= 128
+        && !itemId.includes("/");
+}
+
+function libraryItemReference(uid, type, itemId) {
+    if (!isValidLibraryItem(type, itemId)) {
+        throw new TypeError("Invalid Library item.");
+    }
+
+    return doc(db, "users", uid, "library", `${type}_${itemId}`);
+}
+
+// Reads every saved item in batches of 100, matching the Firestore list-query rule.
+export async function loadLibraryItems(uid) {
+    requireLibraryUser(uid);
+
+    const library = collection(db, "users", uid, "library");
+    const items = [];
+    let cursor = null;
+
+    while (true) {
+        const constraints = [orderBy("savedAt", "desc"), limit(LIBRARY_QUERY_LIMIT)];
+        if (cursor) constraints.push(startAfter(cursor));
+
+        const snapshot = await getDocs(query(library, ...constraints));
+        snapshot.docs.forEach((savedDoc) => {
+            const data = savedDoc.data();
+            if (isValidLibraryItem(data.type, data.itemId)) {
+                items.push({ type: data.type, id: data.itemId });
+            }
+        });
+
+        if (snapshot.docs.length < LIBRARY_QUERY_LIMIT) break;
+        cursor = snapshot.docs[snapshot.docs.length - 1];
+    }
+
+    return items;
+}
+
+// Saves or refreshes one Library reference for the signed-in user.
+export async function saveLibraryItem(uid, type, itemId) {
+    requireLibraryUser(uid);
+    const reference = libraryItemReference(uid, type, itemId);
+    await setDoc(reference, {
+        type,
+        itemId,
+        savedAt: serverTimestamp()
+    });
+}
+
+// Removes one saved Library reference.
+export async function removeLibraryItem(uid, type, itemId) {
+    requireLibraryUser(uid);
+    const reference = libraryItemReference(uid, type, itemId);
+    await deleteDoc(reference);
+}
+
+// One-time import for items saved by the previous localStorage-based Library.
+// After every item has reached Firestore, the old cache keys are removed. All
+// subsequent saves, removals, and reads go directly through Firestore.
+export async function migrateLegacyLibraryItems(uid) {
+    requireLibraryUser(uid);
+
+    let storage;
+    try {
+        storage = globalThis.localStorage;
+    } catch {
+        return 0;
+    }
+    if (!storage) return 0;
+
+    const userKey = `${LEGACY_LIBRARY_PREFIX}${uid}`;
+    const migrationItems = [];
+    const keysToRemove = [];
+    let userCacheWasReadable = false;
+
+    try {
+        const raw = storage.getItem(userKey);
+        if (raw !== null) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                userCacheWasReadable = true;
+                parsed.forEach((item) => {
+                    if (item && isValidLibraryItem(item.type, item.id)) {
+                        migrationItems.push({ type: item.type, id: item.id });
+                    }
+                });
+            }
+        }
+
+        const legacyProfileKeys = [];
+        for (let index = 0; index < storage.length; index += 1) {
+            const key = storage.key(index);
+            if (!key || !key.startsWith(LEGACY_PROFILE_PREFIX)) continue;
+            if (storage.getItem(key) !== "true") continue;
+
+            const parts = key.split(":");
+            const kind = parts[2];
+            const id = parts.slice(3).join(":");
+            const type = kind === "figure" ? "figure" : kind === "member" ? "profile" : null;
+            if (type && isValidLibraryItem(type, id)) {
+                migrationItems.push({ type, id });
+                legacyProfileKeys.push(key);
+            }
+        }
+        keysToRemove.push(...legacyProfileKeys);
+    } catch (error) {
+        // Keep the old cache intact if it cannot be read safely.
+        console.warn("Could not read the previous local Library cache:", error);
+        return 0;
+    }
+
+    const uniqueItems = [...new Map(
+        migrationItems.map((item) => [`${item.type}:${item.id}`, item])
+    ).values()];
+
+    if (uniqueItems.length > 0) {
+        await Promise.all(uniqueItems.map((item) => saveLibraryItem(uid, item.type, item.id)));
+    }
+
+    // Clear only after successful Firestore writes; invalid JSON is deliberately retained.
+    try {
+        if (userCacheWasReadable) storage.removeItem(userKey);
+        keysToRemove.forEach((key) => storage.removeItem(key));
+    } catch (error) {
+        console.warn("Previous Library items were synced, but old cache cleanup was incomplete:", error);
+    }
+
+    return uniqueItems.length;
 }

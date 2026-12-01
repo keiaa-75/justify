@@ -5,7 +5,6 @@ import { figuresData } from "../../data/figures.js";
 import { setupCarousel } from "../../components/carousel/carousel.js";
 import { createEpisodeCard } from "../../components/episode-card/episode-card.js";
 import { createMemberCard } from "../../components/member-card/member-card.js";
-import { getState } from "../../app/store.js";
 
 let episodeCarousel = null;
 let memberCarousel = null;
@@ -61,15 +60,6 @@ export function showResults(query = "") {
     ));
 }
 
-// shows saved episodes from Your Library
-export function showLibrary() {
-    const saved = getState().savedEpisodes;
-    document.getElementById("no-episodes-msg").classList.toggle("hidden", saved.length > 0);
-    document.getElementById("no-members-msg").classList.add("hidden");
-    episodeCarousel.setCards(saved.map((ep) => createEpisodeCard(ep, handlers.onSelectEpisode)));
-    memberCarousel.setCards([]);
-    renderFigures([]);
-}
 
 export function animateResults() {
     episodeCarousel.animateCards();

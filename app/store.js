@@ -1,7 +1,7 @@
 // Shared application state. The app coordinator owns updates; views read the state.
 const state = {
     currentEpisode: null,
-    savedEpisodes: [],
+    savedItems: [],
     user: null,
     authStatus: "checking", // checking | authenticated | unauthenticated
     isPlaying: false,

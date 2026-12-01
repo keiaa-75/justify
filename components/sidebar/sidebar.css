@@ -1,5 +1,6 @@
 .sidebar {
     width: 270px;
+    min-height: 0;
     background: var(--surface-dark);
     border-radius: 10px;
     padding: 18px 14px;
@@ -21,78 +22,74 @@
     color: var(--white-smoke);
 }
 
-.icon-circle-btn {
-    --icon-size: 22px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    background: transparent;
+.sidebar-empty {
+    margin: 0;
+    padding: 0 6px;
     color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.icon-circle-btn:hover {
-    background: var(--jet-black);
-    color: var(--white-smoke);
-}
-
-.sidebar-card {
-    background: var(--jet-black);
-    padding: 18px 16px;
-    border-radius: 10px;
-}
-
-.sidebar-card h3 {
-    font-size: 0.96rem;
-    font-weight: 700;
-    margin-bottom: 6px;
-}
-
-.sidebar-card p {
-    font-size: 0.83rem;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-}
-
-.pill-btn-light {
-    background: var(--white-smoke);
-    color: var(--black);
-    border: none;
-    border-radius: 999px;
-    padding: 9px 18px;
-    font-weight: 700;
-    font-size: 0.84rem;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
-}
-
-.pill-btn-light:hover {
-    background: var(--dusty-taupe);
-    transform: scale(1.04);
+    font-size: 0.8rem;
+    line-height: 1.5;
 }
 
 .saved-list {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
 }
 
 .saved-item {
-    background: rgba(169, 146, 125, 0.14);
-    border-left: 3px solid var(--dusty-taupe);
-    padding: 10px 12px;
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 6px;
+    border: 0;
     border-radius: 6px;
-    font-size: 0.84rem;
-    font-weight: 500;
     color: var(--white-smoke);
+    background: transparent;
+    text-align: left;
     cursor: pointer;
 }
+
+.saved-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+.saved-item-image {
+    display: grid;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.saved-item-initials,
+.saved-item-icon {
+    color: var(--white-smoke);
+    background: #3a3a3a;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.saved-item-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.saved-item-copy strong,
+.saved-item-copy span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.saved-item-copy strong { font-size: 0.78rem; font-weight: 700; }
+.saved-item-copy span { color: var(--text-muted); font-size: 0.68rem; }
 
 .sidebar-footer {
     margin-top: auto;
@@ -114,68 +111,24 @@
     gap: 7px;
 }
 
-.lang-btn:hover {
-    border-color: var(--dusty-taupe);
-}
+.lang-btn:hover { border-color: var(--dusty-taupe); }
 
 @keyframes sidebarGlideIn {
-    0% {
-        opacity: 0;
-        transform: translateY(26px) scale(0.985);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
+    0% { opacity: 0; transform: translateY(26px) scale(0.985); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.sidebar {
-    animation: sidebarGlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
-}
+.sidebar { animation: sidebarGlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both; }
 
 @media (max-width: 900px) {
-    .sidebar {
-        width: 220px;
-    }
+    .sidebar { width: 220px; }
 }
 
 @media (max-width: 720px) {
-    .sidebar {
-        display: none;
-    }
-
-    body[data-view="library"] .sidebar {
-        display: flex;
-        flex: 1;
-        width: 100%;
-        min-height: 0;
-    }
-
-    .sidebar-card,
-    .sidebar-footer,
-    .sidebar-header .icon-circle-btn {
-        display: none;
-    }
-
-    .library-title {
-        font-size: 1.4rem;
-    }
-
-    .saved-item {
-        padding: 14px;
-        font-size: 0.95rem;
-    }
-
-    .saved-list:empty::before {
-        content: "Episodes you save will show up here.";
-        padding: 4px 6px;
-        font-size: 0.92rem;
-        color: var(--text-muted);
-    }
+    .sidebar { display: none; }
+    body[data-view="library"] .sidebar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sidebar {
-        animation: none;
-    }
+    .sidebar { animation: none; }
 }

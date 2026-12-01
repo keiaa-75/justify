@@ -14,10 +14,15 @@
                 <span id="flashcard-counter">CARD 1 OF 30</span>
                 <strong id="flashcard-deck-size">30 cards in this set</strong>
             </div>
-            <button type="button" class="flashcards-shuffle" id="flashcards-shuffle">
-                <span class="icon" aria-hidden="true">shuffle</span>
-                Shuffle
-            </button>
+            <div class="flashcards-toolbar-actions">
+                <button type="button" class="flashcard-save" id="flashcard-save" aria-pressed="false" aria-label="Save flashcard to Your Library">
+                    <span class="icon" aria-hidden="true">favorite</span>
+                </button>
+                <button type="button" class="flashcards-shuffle" id="flashcards-shuffle">
+                    <span class="icon" aria-hidden="true">shuffle</span>
+                    Shuffle
+                </button>
+            </div>
         </div>
         <div class="flashcards-progress-track" role="progressbar" aria-label="Flashcard progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="1" id="flashcards-progress">
             <span id="flashcards-progress-fill"></span>

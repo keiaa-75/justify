@@ -1,0 +1,22 @@
+<section class="library-view" aria-labelledby="library-page-title">
+    <header class="library-page-header">
+        <div>
+            <h1 id="library-page-title">Your Library</h1>
+            <p id="library-page-count">Your saved items, all in one place.</p>
+        </div>
+    </header>
+
+    <nav class="library-filters" aria-label="Filter saved items">
+        <button type="button" class="library-filter is-active" data-library-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="library-filter" data-library-filter="episode" aria-pressed="false">Episodes</button>
+        <button type="button" class="library-filter" data-library-filter="figure" aria-pressed="false">Figures</button>
+        <button type="button" class="library-filter" data-library-filter="profile" aria-pressed="false">Profiles</button>
+        <button type="button" class="library-filter" data-library-filter="flashcard" aria-pressed="false">Flashcards</button>
+    </nav>
+
+    <div class="library-items" id="library-items"></div>
+    <div class="library-empty" id="library-empty" hidden>
+        <h2 id="library-empty-title">Nothing in your Library yet</h2>
+        <p id="library-empty-copy">Like an episode, figure, profile, or flashcard to keep it here.</p>
+    </div>
+</section>

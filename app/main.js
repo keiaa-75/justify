@@ -3,12 +3,24 @@
 // the router owns the URL, the store owns the data, this file wires them.
 import { loadIncludes } from "./loader.js";
 import { episodesData } from "../data/episodes.js";
-import { isAllowedUser, signOutUser, watchAuth, fetchQuizSubmission } from "../services/firebase.js";
+import { membersData } from "../data/members.js";
+import { figuresData } from "../data/figures.js";
+import {
+    isAllowedUser,
+    signOutUser,
+    watchAuth,
+    fetchQuizSubmission,
+    loadLibraryItems,
+    saveLibraryItem,
+    removeLibraryItem,
+    migrateLegacyLibraryItems
+} from "../services/firebase.js";
 import { initPlayer, loadYouTubeApi, playEpisode, togglePlayer, playerIsPlaying } from "../services/player.js";
 import { setupTopbar, setQuizButtonVisible } from "../components/topbar/topbar.js";
 import { focusSearchBox, resetSearchBox, setupSearchBox } from "../components/search-box/search-box.js";
 import { closeProfileMenu, renderProfile, setupProfileMenu } from "../components/profile-menu/profile-menu.js";
 import { renderSavedList } from "../components/sidebar/sidebar.js";
+import { resolveLibraryItem } from "../data/library-items.js";
 import {
     setPlayerBarSaved,
     setPlayerViewAction,
@@ -19,12 +31,13 @@ import {
 } from "../components/player-bar/player-bar.js";
 import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
-import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
+import { setupHomeView, showResults, animateResults } from "../views/home/home.js";
+import { setupLibraryView, showLibraryView, renderLibraryView } from "../views/library/library.js";
 import { setupSearchView, showSearchResults } from "../views/search/search.js";
 import { setupCatalogView, showCatalog } from "../views/catalog/catalog.js";
-import { setupProfileView, showProfile } from "../views/profile/profile.js";
+import { setupProfileView, showProfile, refreshProfileFavoriteState } from "../views/profile/profile.js";
 import { setupLeaderboardView, showLeaderboardView } from "../views/leaderboard/leaderboard.js";
-import { setupFlashcardsView, showFlashcardsView } from "../views/flashcards/flashcards.js";
+import { setupFlashcardsView, showFlashcardsView, refreshFlashcardSavedState } from "../views/flashcards/flashcards.js";
 import { setupAboutView, showAboutView } from "../views/about/about.js";
 import { setupQuizView, showQuizView, hideQuizView, isQuizNavigationLocked } from "../views/quiz/quiz.js";
 import {
@@ -61,6 +74,7 @@ function currentIndex() {
 const HOME_HASH = "#/";
 let episodeReturnHash = HOME_HASH;
 let profileReturnHash = HOME_HASH;
+let flashcardsReturnHash = HOME_HASH;
 
 function currentReturnHash() {
     const hash = location.hash || HOME_HASH;
@@ -71,6 +85,15 @@ function currentReturnHash() {
 
 function returnFromProfile() {
     navigate(profileReturnHash || HOME_HASH);
+}
+
+function openFlashcards(cardId = null) {
+    flashcardsReturnHash = currentReturnHash();
+    navigate(cardId ? `#/flashcards/${encodeURIComponent(cardId)}` : "#/flashcards");
+}
+
+function returnFromFlashcards() {
+    navigate(flashcardsReturnHash || HOME_HASH);
 }
 
 // ---------- playback ----------
@@ -159,32 +182,97 @@ function closeEpisodeView() {
 
 // ---------- library and sharing ----------
 
+function isLibraryItemSaved(type, id) {
+    return getState().savedItems.some((item) => item.type === type && item.id === id);
+}
+
+function openSavedItem(item) {
+    if (!item) return;
+    if (item.type === "episode") {
+        openEpisode(episodeIndexFromId(item.id));
+    } else if (item.type === "figure") {
+        const figure = figuresData.find((entry) => entry.id === item.id);
+        if (figure) openFigure(figure);
+    } else if (item.type === "profile") {
+        const member = membersData.find((entry) => entry.id === item.id);
+        if (member) openMember(member);
+    } else if (item.type === "flashcard") {
+        openFlashcards(item.id);
+    }
+}
+
+function refreshLibrarySurfaces() {
+    const savedItems = getState().savedItems;
+    renderSavedList(savedItems, openSavedItem);
+    renderLibraryView(savedItems);
+    syncHeartButtons();
+    refreshProfileFavoriteState();
+    refreshFlashcardSavedState();
+}
+
+const pendingLibraryChanges = new Set();
+
+function toggleLibraryItem(type, id) {
+    const resolved = resolveLibraryItem({ type, id });
+    const user = getState().user;
+    if (!resolved) return false;
+    if (!user?.uid) {
+        showToast("Sign in to save items to Your Library");
+        return false;
+    }
+
+    const key = `${user.uid}:${type}:${id}`;
+    if (pendingLibraryChanges.has(key)) return isLibraryItemSaved(type, id);
+
+    const savedItems = [...getState().savedItems];
+    const existingIndex = savedItems.findIndex((item) => item.type === type && item.id === id);
+    const isNowSaved = existingIndex === -1;
+    const nextItems = isNowSaved
+        ? [{ type, id }, ...savedItems]
+        : savedItems.filter((item) => !(item.type === type && item.id === id));
+
+    // Update the interface immediately, while Firestore remains the source of truth.
+    setState({ savedItems: nextItems });
+    refreshLibrarySurfaces();
+    showToast(isNowSaved ? "Added to Your Library" : "Removed from Your Library");
+
+    pendingLibraryChanges.add(key);
+    const write = isNowSaved
+        ? saveLibraryItem(user.uid, type, id)
+        : removeLibraryItem(user.uid, type, id);
+
+    write.catch((error) => {
+        console.error("Could not update Your Library:", error);
+
+        // Roll back only this item, preserving any other saves made while the request was pending.
+        if (getState().user?.uid === user.uid) {
+            const currentItems = [...getState().savedItems];
+            const withoutItem = currentItems.filter((item) => !(item.type === type && item.id === id));
+            if (!isNowSaved) {
+                withoutItem.splice(Math.min(existingIndex, withoutItem.length), 0, { type, id });
+            }
+            setState({ savedItems: withoutItem });
+            refreshLibrarySurfaces();
+        }
+
+        showToast("Couldn't update Your Library. Check your connection and try again.");
+    }).finally(() => {
+        pendingLibraryChanges.delete(key);
+    });
+
+    return isNowSaved;
+}
+
 function syncHeartButtons() {
-    const saved = getState().savedEpisodes;
     const ep = getState().currentEpisode;
-    const savedBool = ep ? saved.includes(ep) : false;
-    setEpisodeViewSaved(savedBool);
-    setPlayerBarSaved(savedBool);
+    const saved = ep ? isLibraryItemSaved("episode", ep.id) : false;
+    setEpisodeViewSaved(saved);
+    setPlayerBarSaved(saved);
 }
 
 function toggleCurrentSaved() {
     const ep = getState().currentEpisode;
-    if (!ep) return;
-
-    const saved = [...getState().savedEpisodes];
-    if (saved.includes(ep)) {
-        setState({ savedEpisodes: saved.filter((item) => item !== ep) });
-        showToast("Removed from Your Library");
-    } else {
-        setState({ savedEpisodes: [...saved, ep] });
-        showToast("Added to Your Library");
-    }
-
-    renderSavedList(getState().savedEpisodes, (member) => {
-        const idx = episodesData.findIndex((e) => e.id === member.episodeId);
-        openEpisode(idx);
-    });
-    syncHeartButtons();
+    if (ep) toggleLibraryItem("episode", ep.id);
 }
 
 async function shareEpisode() {
@@ -262,10 +350,15 @@ function setupComponents() {
     setupProfileMenu({
         onLogout: handleLogout,
         onLeaderboard: () => navigate("#/leaderboard"),
-        onFlashcards: () => navigate("#/flashcards"),
+        onFlashcards: () => openFlashcards(),
         onAbout: () => navigate("#/about")
     });
     setupTabbar({ onSelect: selectTab });
+
+    setupLibraryView({
+        onSelect: openSavedItem,
+        onRemove: toggleLibraryItem
+    });
 
     setupHomeView({
         onSelectEpisode: selectEpisode,
@@ -289,17 +382,23 @@ function setupComponents() {
 
     setupProfileView({
         onBack: returnFromProfile,
-        onSelectEpisode: selectEpisode
+        onSelectEpisode: selectEpisode,
+        isSaved: isLibraryItemSaved,
+        onToggleSaved: toggleLibraryItem
     });
 
     setupLeaderboardView({ onBack: goHome });
-    setupFlashcardsView({ onBack: goHome });
+    setupFlashcardsView({
+        onBack: returnFromFlashcards,
+        isSaved: isLibraryItemSaved,
+        onToggleSaved: toggleLibraryItem
+    });
     setupAboutView({
         onBack: goHome,
         onPlay: () => openEpisode(0),
         onEpisodes: () => navigate("#/episodes"),
         onFigures: () => navigate("#/figures"),
-        onFlashcards: () => navigate("#/flashcards")
+        onFlashcards: () => openFlashcards()
     });
 
     setupQuizView({
@@ -551,6 +650,16 @@ function initApp() {
         showLeaderboardView();
     });
 
+    addRoute("/flashcards/:id", (params) => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        closeProfileMenu(false);
+        setActiveTab("home");
+        document.title = "Flashcards — Justify";
+        showFlashcardsView(params.id);
+    });
+
     addRoute("/flashcards", () => {
         if (blockRouteWhileQuizIsActive()) return;
         hideEpisodeView();
@@ -576,7 +685,8 @@ function initApp() {
         hideEpisodeView();
         hideQuizView();
         setActiveTab("library");
-        showLibrary();
+        document.title = "Your Library — Justify";
+        showLibraryView(getState().savedItems);
     });
 
     addRoute("/quiz", () => {
@@ -643,7 +753,8 @@ async function handleAuthState(user) {
 
     setState({
         user: user || null,
-        authStatus: user ? "authenticated" : "unauthenticated"
+        authStatus: user ? "authenticated" : "unauthenticated",
+        savedItems: []
     });
 
     try {
@@ -654,6 +765,24 @@ async function handleAuthState(user) {
 
     // Ignore an older callback if auth changed again while the page fragments loaded.
     if (transition !== authTransition) return;
+
+    if (user) {
+        try {
+            // Import old local-only saves once, then remove their cache keys.
+            await migrateLegacyLibraryItems(user.uid);
+            if (transition !== authTransition) return;
+
+            const savedItems = await loadLibraryItems(user.uid);
+            if (transition !== authTransition) return;
+            setState({ savedItems });
+        } catch (error) {
+            if (transition !== authTransition) return;
+            console.error("Could not load Your Library from Firestore:", error);
+            showToast("Couldn't load Your Library. Check your connection and Firestore rules.");
+        }
+    }
+
+    refreshLibrarySurfaces();
 
     if (user) {
         rejectedAccountPending = false;

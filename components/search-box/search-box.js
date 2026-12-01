@@ -1,8 +1,8 @@
 // the search field and its self-typing placeholder
 const placeholderPhrases = [
     "What do you want to listen to?",
-    "Search Episodes, Group Members, or Playlists...",
-    "Find podcasts or albums...",
+    "Search episodes, people, and flashcards...",
+    "Find a topic to explore...",
 ];
 
 let searchInput = null;

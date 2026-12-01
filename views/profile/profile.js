@@ -12,10 +12,6 @@ let currentPerson = null;
 let currentKind = null;
 let isFavorite = false;
 
-function favoriteStorageKey(kind, id) {
-    return `justify:profile-favorite:${kind}:${id}`;
-}
-
 function syncFavoriteButton(button) {
     if (!button || !currentPerson) return;
     button.classList.toggle("is-saved", isFavorite);
@@ -23,22 +19,25 @@ function syncFavoriteButton(button) {
     button.setAttribute(
         "aria-label",
         isFavorite
-            ? `Remove ${currentPerson.name} from favorites`
-            : `Add ${currentPerson.name} to favorites`
+            ? `Remove ${currentPerson.name} from Your Library`
+            : `Save ${currentPerson.name} to Your Library`
     );
     button.querySelector(".icon")?.classList.toggle("fill", isFavorite);
 }
 
 function toggleFavorite() {
     if (!currentPerson || !currentKind) return;
-    isFavorite = !isFavorite;
-    try {
-        window.localStorage.setItem(favoriteStorageKey(currentKind, currentPerson.id), String(isFavorite));
-    } catch {
-        // Keep the control usable for this session when browser storage is unavailable.
-    }
+    const type = currentKind === "figure" ? "figure" : "profile";
+    const nextSaved = handlers?.onToggleSaved?.(type, currentPerson.id);
+    if (typeof nextSaved === "boolean") isFavorite = nextSaved;
     syncFavoriteButton(document.getElementById("profile-favorite"));
-    showToast(isFavorite ? `Added ${currentPerson.name} to favorites` : `Removed ${currentPerson.name} from favorites`);
+}
+
+export function refreshProfileFavoriteState() {
+    if (!currentPerson || !currentKind) return;
+    const type = currentKind === "figure" ? "figure" : "profile";
+    isFavorite = Boolean(handlers?.isSaved?.(type, currentPerson.id));
+    syncFavoriteButton(document.getElementById("profile-favorite"));
 }
 
 async function shareProfile() {
@@ -57,6 +56,8 @@ async function shareProfile() {
 
 // onBack()
 // onSelectEpisode(episode)
+// isSaved(type, id)
+// onToggleSaved(type, id) -> saved state
 export function setupProfileView(settings) {
     handlers = settings;
     document.getElementById("profile-back").addEventListener("click", handlers.onBack);
@@ -118,11 +119,8 @@ export function showProfile(kind, id) {
         ...current.map((ep, i) => createEpisodeRow(ep, i + 1, handlers.onSelectEpisode))
     );
 
-    try {
-        isFavorite = window.localStorage.getItem(favoriteStorageKey(kind, person.id)) === "true";
-    } catch {
-        isFavorite = false;
-    }
+    const savedType = isFigure ? "figure" : "profile";
+    isFavorite = Boolean(handlers?.isSaved?.(savedType, person.id));
     syncFavoriteButton(document.getElementById("profile-favorite"));
 
     document.title = `${person.name} — Justify`;
