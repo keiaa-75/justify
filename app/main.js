@@ -3,9 +3,9 @@
 // the router owns the URL, the store owns the data, this file wires them.
 import { loadIncludes } from "./loader.js";
 import { episodesData } from "../data/episodes.js";
-import { isAllowedUser, signOutUser, watchAuth } from "../services/firebase.js";
+import { isAllowedUser, signOutUser, watchAuth, fetchQuizSubmission } from "../services/firebase.js";
 import { initPlayer, loadYouTubeApi, playEpisode, togglePlayer, playerIsPlaying } from "../services/player.js";
-import { setupTopbar } from "../components/topbar/topbar.js";
+import { setupTopbar, setQuizButtonVisible } from "../components/topbar/topbar.js";
 import { focusSearchBox, resetSearchBox, setupSearchBox } from "../components/search-box/search-box.js";
 import { closeProfileMenu, renderProfile, setupProfileMenu } from "../components/profile-menu/profile-menu.js";
 import { renderSavedList } from "../components/sidebar/sidebar.js";
@@ -241,7 +241,11 @@ function setupComponents() {
     });
 
     setupQuizView({
-        onClose: () => navigate("#/")
+        onClose: () => navigate("#/"),
+        onSubmitted: () => {
+            quizSubmissionStatus = "submitted";
+            setQuizButtonVisible(false);
+        }
     });
 
     setupEpisodeView({
@@ -281,6 +285,7 @@ const PENDING_HASH_KEY = "justify:pending-hash";
 let explicitLogoutInProgress = false;
 let rejectedAccountPending = false;
 let authTransition = 0;
+let quizSubmissionStatus = "checking";
 
 function stashPendingHash(hash = location.hash) {
     if (!hash || hash === "#/login" || !hash.startsWith("#/")) return;
@@ -325,7 +330,7 @@ async function handleLogout() {
     }
 }
 
-function guardRoute({ isPublic, hash }) {
+function guardRoute({ isPublic, hash, path }) {
     const { authStatus } = getState();
 
     // Never redirect while Firebase is still restoring the previous session.
@@ -374,6 +379,26 @@ function guardRoute({ isPublic, hash }) {
 
         navigate("#/login");
         return false;
+    }
+
+    if (path === "/quiz") {
+        if (quizSubmissionStatus === "checking" || quizSubmissionStatus === "unknown") {
+            return false;
+        }
+
+        if (quizSubmissionStatus === "submitted") {
+            document.body.dataset.route = "app";
+            navigate("#/");
+            showToast("You've already submitted the quiz. Retakes aren't available.");
+            return false;
+        }
+
+        if (quizSubmissionStatus !== "available") {
+            document.body.dataset.route = "app";
+            navigate("#/");
+            showToast("We couldn't verify your quiz eligibility. Please try again after checking your connection.");
+            return false;
+        }
     }
 
     document.body.dataset.route = "app";
@@ -456,6 +481,8 @@ pageReady.catch(showLoadError);
 
 async function handleAuthState(user) {
     const transition = ++authTransition;
+    quizSubmissionStatus = user ? "checking" : "unknown";
+    setQuizButtonVisible(false);
 
     if (user && !isAllowedUser(user)) {
         rejectedAccountPending = true;
@@ -498,6 +525,24 @@ async function handleAuthState(user) {
         clearLoginError();
         renderProfile(user);
         loadYouTubeApi();
+
+        try {
+            const existingSubmission = await fetchQuizSubmission();
+            if (transition !== authTransition) return;
+
+            quizSubmissionStatus = existingSubmission ? "submitted" : "available";
+            setQuizButtonVisible(!existingSubmission);
+        } catch (error) {
+            if (transition !== authTransition) return;
+
+            quizSubmissionStatus = "error";
+            setQuizButtonVisible(false);
+            console.error("Could not verify quiz submission status:", error);
+            showToast("Couldn't verify quiz availability. Check your connection and reload.");
+        }
+    } else {
+        quizSubmissionStatus = "unknown";
+        setQuizButtonVisible(false);
     }
 
     refreshRouter();

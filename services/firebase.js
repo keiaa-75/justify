@@ -10,6 +10,7 @@ import {
 import {
     getFirestore,
     doc,
+    getDoc,
     runTransaction,
     collection,
     query,
@@ -72,6 +73,19 @@ export function watchAuth(callback) {
     return onAuthStateChanged(auth, callback);
 }
 const LEADERBOARD_COLLECTION = "quizLeaderboard";
+
+// Returns the signed-in student's existing result, or null when they have not submitted.
+// The app uses this to hide the quiz entry point and prevent retakes.
+export async function fetchQuizSubmission() {
+    const user = auth.currentUser;
+    if (!user || !isAllowedUser(user)) {
+        throw new Error("An eligible signed-in user is required to check quiz submission status.");
+    }
+
+    const userRef = doc(db, LEADERBOARD_COLLECTION, user.uid);
+    const snapshot = await getDoc(userRef);
+    return snapshot.exists() ? snapshot.data() : null;
+}
 
 // Saves the raw quiz result and its computed points once per user.
 // The transaction prevents simultaneous submissions from overwriting the first result.

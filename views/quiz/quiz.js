@@ -4,6 +4,7 @@
 import { questions } from "../../data/quiz-questions.js";
 import {
     auth,
+    fetchQuizSubmission,
     saveQuizScore,
     fetchLeaderboard
 } from "../../services/firebase.js";
@@ -14,7 +15,9 @@ const SECONDS_PER_QUESTION = 20;
 // --- DOM refs (queried lazily in showQuizView) ---
 
 let lobbyEl, stageEl, resultsEl;
-let startBtn, nextBtn;
+let startBtn, nextBtn, lobbyStatusEl;
+let onSubmitted = () => {};
+let startCheckInProgress = false;
 let toggleShuffleEl;
 let statusPillEl, scoreLiveEl, timerPillEl, timerTextEl, timerFillEl;
 let stepLabelEl, questionTextEl, choiceButtons, feedbackTextEl;
@@ -275,7 +278,49 @@ function updateHud() {
     scoreLiveEl.textContent = `${points} pts`;
 }
 
-function startQuiz() {
+function showLobbyStatus(message) {
+    if (!lobbyStatusEl) return;
+    lobbyStatusEl.textContent = message;
+    lobbyStatusEl.classList.remove("hidden");
+}
+
+async function startQuiz() {
+    if (startCheckInProgress) return;
+
+    const startingUid = auth.currentUser?.uid;
+    if (!startingUid) {
+        showLobbyStatus("Your sign-in session is unavailable. Please sign in again.");
+        return;
+    }
+
+    startCheckInProgress = true;
+    startBtn.disabled = true;
+    lobbyStatusEl?.classList.add("hidden");
+
+    let existingSubmission;
+    try {
+        existingSubmission = await fetchQuizSubmission();
+    } catch (error) {
+        console.error("Failed to verify quiz submission status:", error);
+        showLobbyStatus("We couldn't verify your previous submission. Check your connection and try again.");
+        return;
+    } finally {
+        startCheckInProgress = false;
+        if (startBtn && !startBtn.classList.contains("hidden")) {
+            startBtn.disabled = false;
+        }
+    }
+
+    // The account may have changed while the Firestore read was in flight.
+    if (auth.currentUser?.uid !== startingUid) return;
+
+    if (existingSubmission) {
+        startBtn.classList.add("hidden");
+        showLobbyStatus("You've already submitted this quiz. Retakes aren't available.");
+        onSubmitted(existingSubmission);
+        return;
+    }
+
     getAudioContext();
     deck = buildQuestionDeck();
     currentIndex = 0;
@@ -387,7 +432,7 @@ function renderLeaderboardRows(rows) {
     }
 
     const activeUid = auth.currentUser?.uid;
-    
+
     leaderboardListEl.innerHTML = rows
         .map((row, index) => {
             const isMe = activeUid && row.uid === activeUid ? " is-me" : "";
@@ -435,13 +480,17 @@ async function finishQuiz() {
     }
 
     try {
-        await saveQuizScore({
+        const result = await saveQuizScore({
             rawScore: rightCount,
             points,
             total: deck.length,
             rightCount,
             wrongCount
         });
+
+        if (result.saved || result.reason === "already-submitted") {
+            onSubmitted(result.entry || null);
+        }
     } catch (err) {
         console.error("Failed to save quiz score:", err);
     }
@@ -474,7 +523,9 @@ function cleanup() {
 // --- setup / show / hide ---
 
 //   onClose()  called when the completed quiz returns to Justify
-export function setupQuizView({ onClose }) {
+export function setupQuizView({ onClose, onSubmitted: handleSubmitted }) {
+    onSubmitted = typeof handleSubmitted === "function" ? handleSubmitted : () => {};
+
     // cache DOM refs
     lobbyEl = document.getElementById("qz-lobby");
     stageEl = document.getElementById("qz-stage");
@@ -482,6 +533,7 @@ export function setupQuizView({ onClose }) {
 
     startBtn = document.getElementById("qz-start-btn");
     nextBtn = document.getElementById("qz-next-btn");
+    lobbyStatusEl = document.getElementById("qz-lobby-status");
 
     toggleShuffleEl = document.getElementById("qz-toggle-shuffle");
 
@@ -546,6 +598,10 @@ export function showQuizView() {
     lobbyEl.classList.remove("hidden");
     stageEl.classList.add("hidden");
     resultsEl.classList.add("hidden");
+    startBtn?.classList.remove("hidden");
+    if (startBtn) startBtn.disabled = false;
+    lobbyStatusEl?.classList.add("hidden");
+    if (lobbyStatusEl) lobbyStatusEl.textContent = "";
 
     statusPillEl.textContent = `${questions.length} Questions`;
     statusPillEl.removeAttribute("aria-label");
