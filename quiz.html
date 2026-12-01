@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Justify — Quiz</title>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=close,play_arrow,refresh,schedule,shuffle,timer&amp;display=block" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/quiz.css" />
+</head>
+<body class="qz-body">
+
+    <header class="qz-topbar">
+        <div class="qz-topbar-left">
+            <a href="index.html" class="qz-icon-btn" aria-label="Close quiz" title="Back to Justify">
+                <span class="icon" aria-hidden="true">close</span>
+            </a>
+            <span class="qz-badge" id="qz-status-pill">10 Questions</span>
+        </div>
+
+        <div class="qz-topbar-right">
+            <div class="qz-timer" id="qz-timer-pill" aria-live="polite">
+                <span class="icon" aria-hidden="true">timer</span>
+                <span id="qz-timer-text">00:20</span>
+            </div>
+            <span class="qz-badge" id="qz-score-live">0 pts</span>
+        </div>
+    </header>
+
+    <main class="qz-main">
+        <section class="qz-lobby" id="qz-lobby" aria-labelledby="qz-quiz-title">
+            <div class="qz-card qz-info-card">
+                <div class="qz-info-top">
+                    <div class="qz-logo-tile" aria-hidden="true">
+                        <img src="assets/favicon-white.svg" alt="" width="28" height="28" />
+                    </div>
+                    <div class="qz-info-heading">
+                        <h1 class="qz-quiz-title" id="qz-quiz-title">Justice &amp; Fairness</h1>
+                        <p class="qz-quiz-meta">10 questions</p>
+                    </div>
+                </div>
+                <p class="qz-quiz-desc">
+                    Take Group 2's Quiz on Justice and Fairness
+                </p>
+            </div>
+
+            <div class="qz-lobby-col">
+                <div class="qz-card qz-start-card">
+                    <button type="button" class="qz-start-btn" id="qz-start-btn">
+                        <span class="icon fill" aria-hidden="true">play_arrow</span>
+                        <span>Start</span>
+                    </button>
+                </div>
+
+                <div class="qz-card qz-settings-card">
+                    <h2 class="qz-settings-heading">Settings</h2>
+
+                    <label class="qz-setting-row">
+                        <span class="qz-setting-text">
+                            <span class="icon" aria-hidden="true">schedule</span>
+                            <span>Timer</span>
+                        </span>
+                        <input type="checkbox" id="qz-toggle-timer" checked />
+                        <span class="qz-switch" aria-hidden="true"></span>
+                    </label>
+
+                    <label class="qz-setting-row">
+                        <span class="qz-setting-text">
+                            <span class="icon" aria-hidden="true">shuffle</span>
+                            <span>Shuffle questions</span>
+                        </span>
+                        <input type="checkbox" id="qz-toggle-shuffle" />
+                        <span class="qz-switch" aria-hidden="true"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section class="qz-stage hidden" id="qz-stage" aria-live="polite">
+            <div class="qz-timer-track" aria-hidden="true">
+                <div class="qz-timer-fill" id="qz-timer-fill"></div>
+            </div>
+
+            <div class="qz-prompt-card">
+                <span class="qz-step-label" id="qz-question-step">Question 1 of 10</span>
+                <h2 class="qz-prompt-text" id="qz-question-text"></h2>
+            </div>
+
+            <div class="qz-choices-grid" id="qz-choices-row">
+                <button type="button" class="qz-choice qz-choice--1" data-choice="0">
+                    <span class="qz-choice-text"></span>
+                </button>
+                <button type="button" class="qz-choice qz-choice--2" data-choice="1">
+                    <span class="qz-choice-text"></span>
+                </button>
+                <button type="button" class="qz-choice qz-choice--3" data-choice="2">
+                    <span class="qz-choice-text"></span>
+                </button>
+                <button type="button" class="qz-choice qz-choice--4" data-choice="3">
+                    <span class="qz-choice-text"></span>
+                </button>
+            </div>
+
+            <div class="qz-bottom-bar">
+                <p class="qz-feedback" id="qz-feedback-text">Choose an answer above.</p>
+                <button type="button" class="qz-next-btn hidden" id="qz-next-btn">Next</button>
+            </div>
+        </section>
+
+        <section class="qz-card qz-results hidden" id="qz-results" aria-live="polite">
+            <p class="qz-results-kicker">Quiz Complete</p>
+            <h2 class="qz-results-score" id="qz-results-score">0 / 10</h2>
+            <p class="qz-results-msg" id="qz-results-msg"></p>
+            <div class="qz-results-actions">
+                <a href="index.html" class="qz-back-link">Back to Justify</a>
+            </div>
+
+            <div class="qz-leaderboard" id="qz-leaderboard-wrap">
+                <div class="qz-leaderboard-top">
+                    <h3 class="qz-leaderboard-title">Leaderboard</h3>
+                    <span class="qz-leaderboard-count" id="qz-leaderboard-count"></span>
+                </div>
+                <div class="qz-leaderboard-head" aria-hidden="true">
+                    <span>Rank</span>
+                    <span>Name</span>
+                    <span>Score</span>
+                </div>
+                <ol class="qz-leaderboard-list" id="qz-leaderboard-list">
+                    <li class="qz-leaderboard-empty">Loading scores...</li>
+                </ol>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="js/quiz.js"></script>
+</body>
+</html>

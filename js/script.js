@@ -7,8 +7,10 @@ const episodesData = [
         title: "What is Justice and Fairness?",
         speaker: "Episode 1",
         durationSeconds: 765,
+        memberIds: ["m1", "m2"],
         cover: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=500&q=80",
         description: "Exploring procedural fairness and equal protection under the law.",
+        abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
     },
     {
@@ -18,6 +20,7 @@ const episodesData = [
         durationSeconds: 920,
         cover: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=500&q=80",
         description: "Free expression, press freedom, and core principles of justice.",
+        abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
     },
     {
@@ -27,6 +30,7 @@ const episodesData = [
         durationSeconds: 1090,
         cover: "https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=500&q=80",
         description: "Distributive, procedural, and retributive justice compared.",
+        abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
     },
     {
@@ -36,6 +40,7 @@ const episodesData = [
         durationSeconds: 845,
         cover: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=80",
         description: "Fair allocation of rights, resources, and opportunities.",
+        abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
     },
     {
@@ -45,6 +50,7 @@ const episodesData = [
         durationSeconds: 990,
         cover: "https://images.unsplash.com/photo-1479142506502-19b3a3b7ff33?auto=format&fit=crop&w=500&q=80",
         description: "Rehabilitation and community healing in modern justice systems.",
+        abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
     },
     {
@@ -54,6 +60,7 @@ const episodesData = [
         durationSeconds: 830,
         cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
         description: "Why accessible counsel matters for every citizen.",
+        abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
         embedUrl: "https://www.youtube.com/embed/dQw4w9WgXcQ"
     }
 ];
@@ -403,6 +410,63 @@ function updateProgress(currentSec, durationSec) {
     fillEl.style.width = `${percent}%`;
 }
 
+function formatDurationLabel(seconds) {
+    if (typeof seconds !== "number" || Number.isNaN(seconds) || seconds <= 0) return "";
+    const exactMins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${exactMins}:${String(secs).padStart(2, "0")}`;
+}
+
+function renderEpisodeDetails(ep) {
+    if (!ep) return;
+
+    const descEl = document.getElementById("ev-desc");
+    const runtimePill = document.getElementById("ev-runtime-pill");
+    const membersEl = document.getElementById("ev-members");
+    const membersSection = document.getElementById("ev-members-section");
+
+    if (descEl) {
+        descEl.textContent = ep.abstract || ep.description || "";
+    }
+
+    if (runtimePill) {
+        runtimePill.textContent = "";
+        runtimePill.classList.add("hidden");
+    }
+
+    if (membersEl && membersSection && typeof membersData !== "undefined") {
+        const featured = membersData.filter((m) =>
+            Array.isArray(ep.memberIds)
+                ? ep.memberIds.includes(m.id)
+                : m.episodeId === ep.id
+        );
+
+        membersEl.innerHTML = "";
+
+        if (featured.length === 0) {
+            membersSection.classList.add("hidden");
+        } else {
+            membersSection.classList.remove("hidden");
+            featured.forEach((member) => {
+                const chip = document.createElement("div");
+                chip.className = "ev-member-chip";
+                chip.innerHTML = `
+                    ${
+                        member.avatar
+                            ? `<img src="${member.avatar}" alt="${member.name}" />`
+                            : `<span class="ev-member-chip-fallback"><span class="icon" aria-hidden="true">person</span></span>`
+                    }
+                    <div class="ev-member-info">
+                        <span class="ev-member-name">${member.name}</span>
+                        <span class="ev-member-role">${member.role || "Featured Member"}</span>
+                    </div>
+                `;
+                membersEl.appendChild(chip);
+            });
+        }
+    }
+}
+
 function togglePlayback() {
     if (currentIndex === -1) {
         openEpisode(0);
@@ -456,8 +520,8 @@ let homeScroll = 0;
 
 function renderEpisodeView(ep) {
     document.getElementById("ev-title").textContent = ep.title;
-    document.getElementById("ev-desc").textContent = ep.description;
-    document.getElementById("ev-meta").textContent = `${ep.speaker} • ${formatLongDuration(ep.durationSeconds)}`;
+    document.getElementById("ev-meta").textContent = ep.speaker;
+    renderEpisodeDetails(ep);
     renderNextList();
 }
 

@@ -14,6 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=add,arrow_back,balance,bookmark,chevron_left,chevron_right,close,favorite,home,ios_share,language,logout,pause,play_arrow,quiz,search,skip_next,skip_previous&amp;display=block" rel="stylesheet" />
     <!-- icon names must stay in alphabetical order -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400..700,0..1,0&amp;icon_names=add,arrow_back,balance,bookmark,chevron_left,chevron_right,close,favorite,home,ios_share,language,logout,pause,play_arrow,search,skip_next,skip_previous&amp;display=block" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css" />
@@ -43,6 +44,7 @@
         </div>
 
         <div class="topbar-right">
+            <a href="quiz.html" class="topbar-quiz-btn">Take Quiz</a>
             <button
                 type="button"
                 id="profile-btn"
@@ -154,7 +156,10 @@
 
                     <div class="ev-details-card">
                         <div class="ev-details-section">
-                            <span class="ev-details-label">About this episode</span>
+                            <div class="ev-details-top">
+                                <span class="ev-details-label">Episode Abstract</span>
+                                <span class="ev-runtime-pill" id="ev-runtime-pill"></span>
+                            </div>
                             <p class="ev-desc" id="ev-desc"></p>
                         </div>
 
