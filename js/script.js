@@ -1,218 +1,7 @@
-import { hasSubmittedQuizScore, isAllowedUser, signOutUser, watchAuth } from "./firebase.js";
-
-// replace the placeholder embed links; the video id is read from the end of each url
-const episodesData = [
-    {
-        id: "ep1",
-        title: "What is Justice and Fairness?",
-        speaker: "Episode 1",
-        durationSeconds: 213,
-        memberIds: ["m1", "m2"],
-        cover: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=500&q=80",
-        description: "Exploring procedural fairness and equal protection under the law.",
-        abstract: "What do justice and fairness really mean, and how do we determine what a person deserves? Through a casual podcast interview, the hosts introduce the fundamental concepts of justice and fairness, exploring their similarities, differences, and importance in everyday situations. This episode raises the central question of the entire series: How do we know what people truly deserve?",
-        embedUrl: "https://youtube.com/embed/jgH1ndob5Fc"
-    },
-    {
-        id: "ep2",
-        title: "Principles of Justice",
-        speaker: "Episode 2",
-        durationSeconds: 727,
-        memberIds: ["m1", "m2", "m3", "m4"],
-        cover: "https://images.unsplash.com/photo-1505664194779-8beaceb93744?auto=format&fit=crop&w=500&q=80",
-        description: "Free expression, press freedom, and core principles of justice.",
-        abstract: "What makes a decision fair or unfair? Through an interactive game show called Ikaw ang Hukom, participants are presented with different cases and must decide whether each situation is justified. As the cases unfold, the audience discovers the principles behind fair treatment, including need, desert, contribution, and effort, while recognizing how factors such as age, sex, race, religion, and family connections can lead to discrimination.",
-        embedUrl: "https://www.youtube.com/embed/JXM6JHoskL4"
-    },
-    {
-        id: "ep3",
-        title: "Three Kinds of Justice",
-        speaker: "Episode 3",
-        durationSeconds: 708,
-        memberIds: ["m1", "m2", "m5", "m6", "m7"],
-        cover: "https://images.unsplash.com/photo-1453945619913-79ec89a82c51?auto=format&fit=crop&w=500&q=80",
-        description: "Distributive, procedural, and retributive justice compared.",
-        abstract: "Justice takes different forms depending on the situation. Through three documentary-style case files involving a plantation, a courtroom, and a mining community, this episode explores distributive, retributive, and compensatory justice. Each case reveals how fairness applies to the distribution of resources, the administration of appropriate punishment, and the compensation of individuals who have suffered harm.",
-        embedUrl: "https://www.youtube.com/embed/v0iFldyHDCc"
-    },
-    {
-        id: "ep4",
-        title: "Distributive Justice",
-        speaker: "Episode 4",
-        durationSeconds: 900,
-        memberIds: ["m1", "m2", "m8"],
-        cover: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=500&q=80",
-        description: "Fair allocation of rights, resources, and opportunities.",
-        abstract: "If you had to divide ten pieces of bread among several people, how would you make sure everyone receives a fair share? Using an everyday situation and a community relief distribution scenario, this episode explores distributive justice and the challenges of allocating limited resources. It examines the total goods available, the procedures used to distribute them, and the resulting pattern of distribution.",
-        embedUrl: "https://www.youtube.com/embed/JUaiALFQoxQ"
-    },
-    {
-        id: "ep5",
-        title: "Egalitarianism",
-        speaker: "Episode 5",
-        durationSeconds: 1250,
-        memberIds: ["m1", "m2", "m9"],
-        cover: "https://images.unsplash.com/photo-1479142506502-19b3a3b7ff33?auto=format&fit=crop&w=500&q=80",
-        description: "Rehabilitation and community healing in modern justice systems.",
-        abstract: "Does equality mean everyone should receive exactly the same treatment? Through a random-draw activity, this episode introduces nine types of egalitarianism, covering economic, moral, legal, political, luck, gender, racial, opportunity, and Christian equality. Discover how each type addresses inequality and why equal human worth remains an important foundation of a just society.",
-        embedUrl: "https://www.youtube.com/embed/99BXYov9ses"
-    },
-    {
-        id: "ep6",
-        title: "Capitalist Justice",
-        speaker: "Episode 6",
-        durationSeconds: 544,
-        memberIds: ["m1", "m2", "m10"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
-        description: "Why accessible counsel matters for every citizen.",
-        abstract: "How does a small neighborhood bakery demonstrate the principles of capitalism? Through the story of a family-owned bakery, this episode explores the six characteristics of capitalism: private property, capital accumulation, wage labor, voluntary exchange, the price system, and competitive markets. It also discusses how capitalist justice emphasizes productivity, effort, and individual contribution as the basis for rewards.",
-        embedUrl: "https://www.youtube.com/embed/jZmhCfuk-_4"
-    },
-    {
-        id: "ep7",
-        title: "Socialist Justice",
-        speaker: "Episode 7",
-        durationSeconds: 833,
-        memberIds: ["m1", "m2", "m10", "m11"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
-        description: "Why accessible counsel matters for every citizen.",
-        abstract: "What if everyone contributed according to their abilities but received according to their needs? Through a historical timeline and a face-off between different economic perspectives, this episode explores socialist justice and its emphasis on equality and social welfare. It introduces the ideas of Karl Marx and Friedrich Engels, including the principles of contribution and need, while comparing how capitalist and socialist perspectives approach the distribution of resources.",
-        embedUrl: "https://www.youtube.com/embed/MQ3pq1MYY8M"
-    },
-    {
-        id: "ep8",
-        title: "State and Citizens: Responsibility to Each Other",
-        speaker: "Episode 8",
-        durationSeconds: 746,
-        memberIds: ["m1", "m2", "m12", "m13"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
-        description: "Why accessible counsel matters for every citizen.",
-        abstract: "What does the government actually do for its citizens, and what responsibilities do citizens have in return? Through simulated messages from the public, this episode explores the roles of the state as a protector, provider, and investor. It also discusses the responsibilities of citizens in supporting the Constitution, obeying laws, participating in democracy, respecting others, and contributing to their communities.",
-        embedUrl: "https://www.youtube.com/embed/ouPkIGekkYA"
-    },
-    {
-        id: "ep9",
-        title: "Principles of Taxation",
-        speaker: "Episode 9",
-        durationSeconds: 746,
-        memberIds: ["m1", "m2", "m14"],
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
-        description: "Why accessible counsel matters for every citizen.",
-        abstract: "Even as students, we encounter taxes in our everyday purchases. But where does that money go, and what makes a tax system fair? Starting with an ordinary receipt, this episode explores the purpose of taxation and its connection to public services and national development. It introduces the eleven principles of taxation and challenges the audience to identify which principles are violated by poorly designed tax policies.",
-        embedUrl: "https://www.youtube.com/embed/GcDWJ5-xmes"
-    },
-    {
-        id: "ep10",
-        title: "Outro of Presentation",
-        speaker: "Outro",
-        durationSeconds: 746,
-        cover: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=500&q=80",
-        description: "Why accessible counsel matters for every citizen.",
-        abstract: "As the series comes to a close, all the speakers come together to revisit the lessons and ideas explored throughout the nine episodes. From understanding justice and fairness to examining equality, economic systems, government responsibilities, and taxation, this final segment brings everything together under one central idea: the common good. It highlights how justice is not simply about knowing what is fair, but also about recognizing our shared responsibilities in building a society where everyone's dignity, rights, and well-being are valued.",
-        embedUrl: "https://www.youtube.com/embed/fp2JxfvjASQ"
-    }
-];
-
-const membersData = [
-    {
-        id: "m1",
-        name: "Chloey Doringo",
-        role: "Host",
-        episodeId: "ep1",
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m2",
-        name: "Jilrosh Abarte",
-        role: "Co-Host",
-        episodeId: "ep2",
-        avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m3",
-        name: "Jeggor Crucillo",
-        role: "Professor",
-        episodeId: "ep3",
-        avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m4",
-        name: "Mark Nathan Alvarez",
-        role: "HR Manager",
-        episodeId: "ep4",
-        avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m5",
-        name: "Nico Barrera",
-        role: "Historian",
-        episodeId: "ep3",
-        avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m6",
-        name: "Franchesca Elliese Casuga",
-        role: "Lawyer",
-        episodeId: "ep3",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m7",
-        name: "Karl Ephraim Borja",
-        role: "Labor Advocate",
-        episodeId: "ep3",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m8",
-        name: "Aila Nicole Formento",
-        role: "Policy Analyst",
-        episodeId: "ep4",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m9",
-        name: "Miguel Dela Pena",
-        role: "Human Rights Advocate",
-        episodeId: "ep5",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m10",
-        name: "Argel Joseph Barredo",
-        role: "Economist",
-        episodeId: "ep6",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m11",
-        name: "Lebron-James Pulido Beltran",
-        role: "Political Theorist",
-        episodeId: "ep7",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m12",
-        name: "Albert Flores",
-        role: "Constitutional Lawyer",
-        episodeId: "ep8",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m13",
-        name: "Renz Fernandes",
-        role: "Civic Educator",
-        episodeId: "ep8",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    },
-    {
-        id: "m14",
-        name: "Rejhinna Nicole",
-        role: "Tax Accountant",
-        episodeId: "ep9",
-        avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80"
-    }
-];
+import { episodesData } from "../data/episodes.js";
+import { membersData } from "../data/members.js";
+import { hasSubmittedQuizScore, isAllowedUser, signOutUser, watchAuth } from "../services/firebase.js";
+import { initPlayer, loadYouTubeApi, playEpisode, togglePlayer } from "../services/player.js";
 
 const placeholderPhrases = [
     "What do you want to listen to?",
@@ -235,7 +24,6 @@ const searchBar = document.getElementById("search-input");
 const clearSearchBtn = document.getElementById("clear-search");
 
 const episodeView = document.getElementById("episode-view");
-const evVideo = document.getElementById("ev-video");
 const evHeart = document.getElementById("ev-heart");
 const barHeart = document.getElementById("bar-heart");
 const playToggle = document.getElementById("main-play-toggle");
@@ -255,10 +43,6 @@ function formatLongDuration(totalSec) {
 
     if (hours === 0) return `${mins} min`;
     return mins === 0 ? `${hours} hr` : `${hours} hr ${mins} min`;
-}
-
-function videoIdOf(ep) {
-    return new URL(ep.embedUrl).pathname.split("/").filter(Boolean).pop();
 }
 
 function episodeIndexFromHash() {
@@ -382,123 +166,10 @@ membersNextBtn.addEventListener("click", () => {
     membersGrid.scrollBy({ left: SCROLL_STEP, behavior: "smooth" });
 });
 
-// one player lives in the episode view for the whole session, so hiding the view never interrupts audio
-const YT_STATE = { ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3 };
-
-let player = null;
-let playerReady = false;
-let queuedVideoId = null;
-let progressPoll = null;
-let apiPromise = null;
-
-function loadYouTubeApi() {
-    if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
-    if (apiPromise) return apiPromise;
-
-    apiPromise = new Promise((resolve) => {
-        window.onYouTubeIframeAPIReady = () => resolve(window.YT);
-
-        const tag = document.createElement("script");
-        tag.src = "https://www.youtube.com/iframe_api";
-        tag.addEventListener("error", () => {
-            tag.remove();
-            apiPromise = null;
-            resolve(null);
-        });
-        document.head.appendChild(tag);
-    });
-
-    return apiPromise;
-}
-
-function showVideoError() {
-    const message = document.createElement("p");
-    message.className = "ev-video-error";
-    message.textContent = "The video player couldn't load. Check your connection and try again.";
-    evVideo.replaceChildren(message);
-}
-
-async function playVideo(ep) {
-    const videoId = videoIdOf(ep);
-    const YT = await loadYouTubeApi();
-
-    if (!YT) {
-        showVideoError();
-        return;
-    }
-
-    // another episode was chosen while the api was loading
-    if (episodesData[currentIndex] !== ep) return;
-
-    if (player) {
-        if (playerReady) {
-            player.loadVideoById(videoId);
-        } else {
-            queuedVideoId = videoId;
-        }
-        return;
-    }
-
-    const mount = document.createElement("div");
-    evVideo.replaceChildren(mount);
-
-    player = new YT.Player(mount, {
-        videoId,
-        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
-        events: {
-            onReady: handlePlayerReady,
-            onStateChange: handlePlayerStateChange
-        }
-    });
-}
-
-function handlePlayerReady() {
-    playerReady = true;
-    if (queuedVideoId) {
-        player.loadVideoById(queuedVideoId);
-        queuedVideoId = null;
-    }
-}
-
-function handlePlayerStateChange(event) {
-    const state = event.data;
-
-    setPlayingUI(state === YT_STATE.PLAYING || state === YT_STATE.BUFFERING);
-
-    if (state === YT_STATE.PLAYING) {
-        startProgressPoll();
-    } else {
-        stopProgressPoll();
-        syncProgress();
-    }
-
-    // continue with the next episode, stop after the last one
-    if (state === YT_STATE.ENDED && currentIndex < episodesData.length - 1) {
-        loadEpisode(currentIndex + 1);
-    }
-}
-
 function setPlayingUI(isPlaying) {
     playToggle.querySelector(".icon").textContent = isPlaying ? "pause" : "play_arrow";
     playToggle.title = isPlaying ? "Pause" : "Play";
     playToggle.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
-}
-
-function startProgressPoll() {
-    stopProgressPoll();
-    progressPoll = setInterval(syncProgress, 500);
-    syncProgress();
-}
-
-function stopProgressPoll() {
-    clearInterval(progressPoll);
-    progressPoll = null;
-}
-
-function syncProgress() {
-    if (!playerReady || currentIndex === -1) return;
-    const duration = player.getDuration() || episodesData[currentIndex].durationSeconds;
-    updateProgress(player.getCurrentTime() || 0, duration);
 }
 
 function updateProgress(currentSec, durationSec) {
@@ -576,14 +247,22 @@ function togglePlayback() {
         openEpisode(0);
         return;
     }
-    if (!playerReady) return;
+    togglePlayer();
+}
 
-    if (player.getPlayerState() === YT_STATE.PLAYING) {
-        player.pauseVideo();
-    } else {
-        player.playVideo();
+// continue with the next episode, stop after the last one
+function playNextAfterEnd() {
+    if (currentIndex < episodesData.length - 1) {
+        loadEpisode(currentIndex + 1);
     }
 }
+
+initPlayer({
+    container: document.getElementById("ev-video"),
+    onPlayingChange: setPlayingUI,
+    onProgress: updateProgress,
+    onEnded: playNextAfterEnd
+});
 
 // switches the episode everywhere without opening or closing the view
 function loadEpisode(index) {
@@ -605,7 +284,7 @@ function loadEpisode(index) {
 
     updateProgress(0, ep.durationSeconds);
     syncHeartButtons();
-    playVideo(ep);
+    playEpisode(ep);
 }
 
 playToggle.addEventListener("click", togglePlayback);

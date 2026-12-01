@@ -4,7 +4,7 @@ import {
     signInWithGoogle,
     signOutUser,
     watchAuth
-} from "./firebase.js";
+} from "../services/firebase.js";
 
 const googleBtn = document.getElementById("google-btn");
 const googleLabel = document.getElementById("google-btn-label");
