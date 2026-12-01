@@ -21,6 +21,7 @@ import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
 import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
 import { setupSearchView, showSearchResults } from "../views/search/search.js";
+import { setupCatalogView, showCatalog } from "../views/catalog/catalog.js";
 import { setupQuizView, showQuizView, hideQuizView, isQuizNavigationLocked } from "../views/quiz/quiz.js";
 import {
     getVideoContainer,
@@ -233,12 +234,18 @@ function setupComponents() {
     setupHomeView({
         onSelectEpisode: selectEpisode,
         onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
-        onShowAll: resetHome
+        onShowAll: (category) => navigate(category === "members" ? "#/members" : "#/episodes")
     });
 
     setupSearchView({
         onSelectEpisode: selectEpisode,
         onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
+    });
+
+    setupCatalogView({
+        onSelectEpisode: selectEpisode,
+        onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
+        onBack: goHome
     });
 
     setupQuizView({
@@ -437,6 +444,22 @@ function initApp() {
         const query = getState().searchQuery || "";
         showSearchResults(query);
         focusSearchBox();
+    });
+
+    addRoute("/episodes", () => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        setActiveTab("home");
+        showCatalog("episodes");
+    });
+
+    addRoute("/members", () => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        setActiveTab("home");
+        showCatalog("members");
     });
 
     addRoute("/library", () => {

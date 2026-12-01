@@ -12,14 +12,14 @@ let handlers = null;
 
 //   onSelectEpisode(episode)
 //   onSelectMember(member)
-//   onShowAll()
+//   onShowAll(category)
 export function setupHomeView(settings) {
     handlers = settings;
     episodeCarousel = setupCarousel(document.getElementById("episodes-grid").parentElement);
     memberCarousel = setupCarousel(document.getElementById("members-grid").parentElement);
 
-    document.getElementById("show-all-episodes").addEventListener("click", handlers.onShowAll);
-    document.getElementById("show-all-members").addEventListener("click", handlers.onShowAll);
+    document.getElementById("show-all-episodes").addEventListener("click", () => handlers.onShowAll("episodes"));
+    document.getElementById("show-all-members").addEventListener("click", () => handlers.onShowAll("members"));
 }
 
 function renderEpisodes(list) {
