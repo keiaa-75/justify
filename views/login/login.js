@@ -1,34 +1,28 @@
-import {
-    ALLOWED_DOMAIN,
-    isAllowedUser,
-    signInWithGoogle,
-    signOutUser,
-    watchAuth
-} from "../services/firebase.js";
+import { ALLOWED_DOMAIN, signInWithGoogle } from "../../services/firebase.js";
 
-const googleBtn = document.getElementById("google-btn");
-const googleLabel = document.getElementById("google-btn-label");
-const errorBox = document.getElementById("login-error");
+let googleButton = null;
+let googleLabel = null;
+let errorBox = null;
 
-let signInInProgress = false;
-
-function showError(message) {
+function setError(message) {
+    if (!errorBox) return;
     errorBox.textContent = message;
     errorBox.classList.remove("hidden");
 }
 
 function clearError() {
+    if (!errorBox) return;
     errorBox.textContent = "";
     errorBox.classList.add("hidden");
 }
 
 function setLoading(isLoading, label = "Continue with Google") {
-    googleBtn.disabled = isLoading;
-    googleBtn.classList.toggle("is-loading", isLoading);
+    if (!googleButton || !googleLabel) return;
+    googleButton.disabled = isLoading;
+    googleButton.classList.toggle("is-loading", isLoading);
     googleLabel.textContent = label;
 }
 
-// returns a friendly message, or null to show nothing
 function describeError(error) {
     console.error("Sign-in error:", error);
 
@@ -52,31 +46,34 @@ function describeError(error) {
     }
 }
 
-googleBtn.addEventListener("click", async () => {
+export function setupLoginView() {
+    googleButton = document.getElementById("google-btn");
+    googleLabel = document.getElementById("google-btn-label");
+    errorBox = document.getElementById("login-error");
+
+    if (!googleButton || googleButton.dataset.authReady === "true") return;
+    googleButton.dataset.authReady = "true";
+
+    googleButton.addEventListener("click", async () => {
+        clearError();
+        setLoading(true, "Waiting for Google…");
+
+        try {
+            await signInWithGoogle();
+            // The central Firebase observer updates the store and router.
+            setLoading(true, "Signing you in…");
+        } catch (error) {
+            const message = describeError(error);
+            if (message) setError(message);
+            setLoading(false);
+        }
+    });
+}
+
+export function showLoginError(message) {
+    setError(message);
+}
+
+export function clearLoginError() {
     clearError();
-    signInInProgress = true;
-    setLoading(true, "Waiting for Google…");
-
-    try {
-        await signInWithGoogle();
-        // the watcher below redirects to the app
-        setLoading(true, "Signing you in…");
-    } catch (error) {
-        const message = describeError(error);
-        if (message) showError(message);
-        setLoading(false);
-    } finally {
-        signInInProgress = false;
-    }
-});
-
-// skip the login screen when already signed in; sign out a leftover non-cvsu session
-watchAuth(async (user) => {
-    if (!user) return;
-
-    if (isAllowedUser(user)) {
-        window.location.replace("index.html");
-    } else if (!signInInProgress) {
-        await signOutUser();
-    }
-});
+}

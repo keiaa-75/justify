@@ -5,6 +5,7 @@ const state = {
     currentEpisode: null,
     savedEpisodes: [],
     user: null,
+    authStatus: "checking", // checking | authenticated | unauthenticated
     isPlaying: false,
     searchQuery: "",
 };

@@ -39,10 +39,10 @@ export function setupProfileMenu({ onLogout }) {
 }
 
 // closes the menu and returns focus to its button; false if it wasn't open
-export function closeProfileMenu() {
+export function closeProfileMenu(restoreFocus = true) {
     if (!isOpen()) return false;
     setOpen(false);
-    profileBtn.focus();
+    if (restoreFocus) profileBtn.focus();
     return true;
 }
 
@@ -54,6 +54,7 @@ export function renderProfile(user) {
 
     document.getElementById("menu-name").textContent = name;
     document.getElementById("menu-email").textContent = user.email;
+    document.getElementById("logout-btn").disabled = false;
 
     profileBtn.title = name;
     profileBtn.setAttribute("aria-label", `Account menu for ${name}`);

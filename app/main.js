@@ -32,7 +32,14 @@ import {
     setupEpisodeView
 } from "../views/episode/episode.js";
 import { setState, getState } from "./store.js";
-import { addRoute, navigate, start as startRouter } from "./router.js";
+import {
+    addRoute,
+    navigate,
+    refresh as refreshRouter,
+    setRouteGuard,
+    start as startRouter
+} from "./router.js";
+import { setupLoginView, showLoginError, clearLoginError } from "../views/login/login.js";
 
 // ---------- helpers ----------
 
@@ -219,7 +226,7 @@ function blockRouteWhileQuizIsActive() {
 function setupComponents() {
     setupTopbar({ onHome: goHome, onQuiz: () => navigate("#/quiz") });
     setupSearchBox({ onSearch: search, onClear: resetHome });
-    setupProfileMenu({ onLogout: signOutUser });
+    setupProfileMenu({ onLogout: handleLogout });
     setupTabbar({ onSelect: selectTab });
 
     setupHomeView({
@@ -271,27 +278,121 @@ function setupComponents() {
 
 const PENDING_HASH_KEY = "justify:pending-hash";
 
-// a shared link opened while logged out survives the login redirect
-function stashPendingHash() {
+let explicitLogoutInProgress = false;
+let rejectedAccountPending = false;
+let authTransition = 0;
+
+function stashPendingHash(hash = location.hash) {
+    if (!hash || hash === "#/login" || !hash.startsWith("#/")) return;
+
     try {
-        if (location.hash) sessionStorage.setItem(PENDING_HASH_KEY, location.hash);
+        sessionStorage.setItem(PENDING_HASH_KEY, hash);
     } catch {
-        // storage can be unavailable in private mode
+        // Storage can be unavailable in private mode; login still works.
     }
 }
 
-function restorePendingHash() {
+function consumePendingHash() {
     try {
         const pending = sessionStorage.getItem(PENDING_HASH_KEY);
-        if (!pending) return;
         sessionStorage.removeItem(PENDING_HASH_KEY);
-        location.hash = pending;
+
+        if (!pending || !pending.startsWith("#/") || pending === "#/login") return null;
+        return pending;
     } catch {
-        // nothing to restore
+        return null;
     }
+}
+
+function clearPendingHash() {
+    try {
+        sessionStorage.removeItem(PENDING_HASH_KEY);
+    } catch {
+        // Storage can be unavailable in private mode.
+    }
+}
+
+async function handleLogout() {
+    // Explicit logout is not a resumable interruption: the next login starts at Home.
+    explicitLogoutInProgress = true;
+    clearPendingHash();
+
+    try {
+        await signOutUser();
+    } catch (error) {
+        explicitLogoutInProgress = false;
+        throw error;
+    }
+}
+
+function guardRoute({ isPublic, hash }) {
+    const { authStatus } = getState();
+
+    // Never redirect while Firebase is still restoring the previous session.
+    if (authStatus === "checking") return false;
+
+    if (isPublic) {
+        if (authStatus === "authenticated") {
+            document.body.dataset.route = "app";
+            navigate(consumePendingHash() || "#/");
+            return false;
+        }
+
+        if (explicitLogoutInProgress || rejectedAccountPending) {
+            clearPendingHash();
+        }
+        explicitLogoutInProgress = false;
+
+        if (rejectedAccountPending) {
+            rejectedAccountPending = false;
+            showLoginError("This account isn't eligible to use Justify. Sign in with a verified @cvsu.edu.ph account.");
+        }
+
+        document.body.dataset.route = "login";
+        document.title = "Log in — Justify";
+        return true;
+    }
+
+    if (authStatus !== "authenticated") {
+        const isExplicitLogout = explicitLogoutInProgress;
+        const isRejectedAccount = rejectedAccountPending;
+
+        if (isExplicitLogout || isRejectedAccount) {
+            clearPendingHash();
+        } else {
+            stashPendingHash(hash);
+        }
+
+        explicitLogoutInProgress = false;
+        rejectedAccountPending = false;
+        document.body.dataset.route = "login";
+        document.title = "Log in — Justify";
+
+        if (isRejectedAccount) {
+            showLoginError("This account isn't eligible to use Justify. Sign in with a verified @cvsu.edu.ph account.");
+        }
+
+        navigate("#/login");
+        return false;
+    }
+
+    document.body.dataset.route = "app";
+    document.title = "Justify";
+    return true;
+}
+
+function showLoginRoute() {
+    document.body.dataset.view = "login";
+    document.title = "Log in — Justify";
+    hideEpisodeView();
+    hideQuizView();
+    closeProfileMenu(false);
 }
 
 function initApp() {
+    // Login is public; every other route is protected by the central route guard.
+    addRoute("/login", showLoginRoute, { public: true });
+
     addRoute("/", () => {
         if (blockRouteWhileQuizIsActive()) return;
         hideEpisodeView();
@@ -335,8 +436,7 @@ function initApp() {
         showEpisodeView();
     });
 
-    loadYouTubeApi();
-    restorePendingHash();
+    setRouteGuard(guardRoute);
     startRouter();
 }
 
@@ -346,39 +446,65 @@ function showLoadError(error) {
     document.documentElement.classList.remove("auth-pending");
 }
 
-// load the page pieces while sign-in is being checked
-const pageReady = loadIncludes().then(setupComponents);
+// Load every view once. Login and the protected app share this document and router.
+const pageReady = loadIncludes().then(() => {
+    setupComponents();
+    setupLoginView();
+    initApp();
+});
 pageReady.catch(showLoadError);
 
-let appStarted = false;
+async function handleAuthState(user) {
+    const transition = ++authTransition;
 
-// only a signed-in, verified @cvsu.edu.ph account may see the app
-watchAuth(async (user) => {
-    if (!user) {
-        stashPendingHash();
-        window.location.replace("login.html");
+    if (user && !isAllowedUser(user)) {
+        rejectedAccountPending = true;
+        clearPendingHash();
+
+        try {
+            await signOutUser();
+        } catch (error) {
+            console.error("Could not reject an ineligible session:", error);
+            if (transition !== authTransition) return;
+            setState({ user: null, authStatus: "unauthenticated" });
+            try {
+                await pageReady;
+                if (transition !== authTransition) return;
+                refreshRouter();
+                document.documentElement.classList.remove("auth-pending");
+            } catch {
+                // The shared startup handler already reports loading failures.
+            }
+        }
         return;
     }
 
-    if (!isAllowedUser(user)) {
-        // signing out fires this watcher again with user = null, which redirects
-        await signOutUser();
-        return;
-    }
+    setState({
+        user: user || null,
+        authStatus: user ? "authenticated" : "unauthenticated"
+    });
 
     try {
         await pageReady;
     } catch {
-        return; // already reported above
+        return; // Already reported by showLoadError.
     }
 
-    renderProfile(user);
+    // Ignore an older callback if auth changed again while the page fragments loaded.
+    if (transition !== authTransition) return;
 
-    if (!appStarted) {
-        appStarted = true;
-        initApp();
+    if (user) {
+        rejectedAccountPending = false;
+        clearLoginError();
+        renderProfile(user);
+        loadYouTubeApi();
     }
 
+    refreshRouter();
     document.getElementById("auth-timeout")?.remove();
     document.documentElement.classList.remove("auth-pending");
-});
+}
+
+
+// One observer owns auth state for the entire SPA.
+watchAuth(handleAuthState);

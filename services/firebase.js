@@ -75,7 +75,7 @@ export function signOutUser() {
     return signOut(auth);
 }
 
-// calls callback(user | null) now and on every sign-in change
+// The application owns one observer so every route shares the same auth state.
 export function watchAuth(callback) {
     return onAuthStateChanged(auth, callback);
 }

@@ -6,20 +6,27 @@ Test on a wide screen and on a phone-sized screen (720px wide or less).
 
 ## Sign-in
 
-- [ ] Visiting the app while signed out opens the login page.
+- [ ] Visiting the app while signed out opens `#/login` inside the existing document; the browser does not navigate to a separate login page.
+- [ ] The login route fills the viewport and hides the regular app shell.
+- [ ] The Justify mark above the heading uses `assets/favicon-white.svg`.
+- [ ] The Google button shows a black, monochrome G brandmark normally and a white G on hover; the mark has no background shape of its own.
 - [ ] A verified `@cvsu.edu.ph` Google account signs in and opens Home.
 - [ ] Other accounts are rejected with an error message.
 - [ ] Closing the Google popup shows a message and re-enables the button.
-- [ ] Visiting the login page while signed in opens Home.
+- [ ] Visiting `#/login` while signed in redirects to the pending destination or Home.
 - [ ] A shared episode link opened while signed out opens that episode after sign-in.
-- [ ] If sign-in can't be confirmed within 10 seconds, Home shows a reload message.
+- [ ] An expired session preserves the protected route the user was trying to access.
+- [ ] Explicit logout clears any pending destination; the next successful sign-in always opens Home.
+- [ ] Firebase auth state populates the shared store's `user` and `authStatus` values.
+- [ ] If sign-in can't be confirmed within 10 seconds, the page shows a reload message.
 
 ## Profile menu
 
 - [ ] The avatar shows the Google photo, or an initial if there is none.
 - [ ] The menu shows the name, email and **Log out**.
 - [ ] Clicking outside or pressing `Esc` closes it. Phones also have a close button.
-- [ ] **Log out** returns to the login page.
+- [ ] **Log out** returns to `#/login` without a document reload.
+- [ ] After logging in again, the app opens Home and the logout control is enabled for the new session.
 
 ## Home
 
@@ -43,7 +50,7 @@ Test on a wide screen and on a phone-sized screen (720px wide or less).
 - [ ] The video starts, and the title, label and abstract match the episode. If the browser blocks autoplay, pressing play starts it.
 - [ ] Featured members appear. The outro has no such section.
 - [ ] **Next episodes** lists the other nine, starting after the current one.
-- [ ] The address ends in `#episode=epN`.
+- [ ] The address ends in `#/episode/epN`.
 - [ ] The browser's back button and `Esc` close the page. Phones also have a back arrow.
 - [ ] Audio continues after the page is closed.
 - [ ] Reopening the current episode doesn't restart it.
@@ -94,7 +101,6 @@ These exist before the rework. Don't count them as new bugs.
 - Question 5 lists "Retributive Justice" twice.
 - **Create playlist**, the **+** button and the language button do nothing.
 - Saved episodes disappear after a reload.
-- The quiz page doesn't require sign-in, and scores aren't saved while signed out.
 - Sharing fails when the app is opened through a local IP address.
 - The runtime label on the episode page is always hidden.
 
@@ -104,4 +110,5 @@ These behaviors change on purpose during the rework:
 
 - Opening the quiz will pause the podcast and keep the app open.
 - Search and Your Library will have their own routes on phones.
-- Page addresses will use hash routes such as `#/episode/ep3`.
+- Page addresses use hash routes such as `#/episode/ep3`.
+- Login is a public full-page SPA route at `#/login`; the remaining application routes are protected.
