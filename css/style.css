@@ -177,7 +177,7 @@ body {
 }
 
 .topbar-quiz-btn {
-    display: inline-flex;
+    display: none; /* temporarily hidden; restore to inline-flex when ready */
     align-items: center;
     justify-content: center;
     height: 32px;
