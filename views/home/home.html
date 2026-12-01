@@ -34,8 +34,24 @@
         </div>
         <p id="no-members-msg" class="empty-msg hidden">No group members found.</p>
     </section>
+    <section class="content-section" id="figures-section">
+        <div class="section-header">
+            <h2>Historical figures</h2>
+            <button class="show-all-btn" id="show-all-figures">Show all</button>
+        </div>
+
+        <div class="carousel-wrapper">
+            <button type="button" class="carousel-arrow prev-arrow" id="figures-prev" aria-label="Scroll historical figures left">
+                <span class="icon" aria-hidden="true">chevron_left</span>
+            </button>
+            <div class="cards-track" id="figures-grid"></div>
+            <button type="button" class="carousel-arrow next-arrow" id="figures-next" aria-label="Scroll historical figures right">
+                <span class="icon" aria-hidden="true">chevron_right</span>
+            </button>
+        </div>
+    </section>
 </div>
 
-<!-- the cards that fill the two carousels -->
+<!-- the cards that fill the carousels -->
 <div data-include="components/episode-card/episode-card.html"></div>
 <div data-include="components/member-card/member-card.html"></div>

@@ -16,6 +16,7 @@ let homeScroll = 0;
 //   onToggleSaved()
 //   onShare()
 //   onSelectEpisode(episode)
+//   onSelectMember(member)
 export function setupEpisodeView(settings) {
     handlers = settings;
     view = document.getElementById("episode-view");
@@ -55,7 +56,7 @@ function renderEpisodeDetails(ep) {
             : m.episodeId === ep.id
     );
 
-    document.getElementById("ev-members").replaceChildren(...featured.map(createMemberChip));
+    document.getElementById("ev-members").replaceChildren(...featured.map((m) => createMemberChip(m, handlers.onSelectMember)));
     document.getElementById("ev-members-section").classList.toggle("hidden", featured.length === 0);
 }
 

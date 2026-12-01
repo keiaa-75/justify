@@ -10,6 +10,15 @@
     transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
 
+.ev-member-chip[role="link"] {
+    cursor: pointer;
+}
+
+.ev-member-chip[role="link"]:focus-visible {
+    outline: 2px solid var(--dusty-taupe);
+    outline-offset: 2px;
+}
+
 .ev-member-chip:hover {
     border-color: var(--dusty-taupe);
     background: rgba(10, 9, 8, 0.85);

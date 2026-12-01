@@ -22,6 +22,7 @@ import { showToast } from "../components/toast/toast.js";
 import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
 import { setupSearchView, showSearchResults } from "../views/search/search.js";
 import { setupCatalogView, showCatalog } from "../views/catalog/catalog.js";
+import { setupProfileView, showProfile } from "../views/profile/profile.js";
 import { setupQuizView, showQuizView, hideQuizView, isQuizNavigationLocked } from "../views/quiz/quiz.js";
 import {
     getVideoContainer,
@@ -183,6 +184,14 @@ async function shareEpisode() {
 
 // ---------- navigation and search ----------
 
+function openMember(member) {
+    navigate(`#/member/${member.id}`);
+}
+
+function openFigure(figure) {
+    navigate(`#/figure/${figure.id}`);
+}
+
 function resetHome() {
     setState({ searchQuery: "" });
     resetSearchBox();
@@ -233,19 +242,27 @@ function setupComponents() {
 
     setupHomeView({
         onSelectEpisode: selectEpisode,
-        onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
-        onShowAll: (category) => navigate(category === "members" ? "#/members" : "#/episodes")
+        onSelectMember: openMember,
+        onSelectFigure: openFigure,
+        onShowAll: (category) => navigate(`#/${category}`)
     });
 
     setupSearchView({
         onSelectEpisode: selectEpisode,
-        onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
+        onSelectMember: openMember,
+        onSelectFigure: openFigure,
     });
 
     setupCatalogView({
         onSelectEpisode: selectEpisode,
-        onSelectMember: (member) => openEpisode(episodesData.findIndex((ep) => ep.id === member.episodeId)),
+        onSelectMember: openMember,
+        onSelectFigure: openFigure,
         onBack: goHome
+    });
+
+    setupProfileView({
+        onBack: goHome,
+        onSelectEpisode: selectEpisode
     });
 
     setupQuizView({
@@ -261,7 +278,8 @@ function setupComponents() {
         onToggleSaved: toggleCurrentSaved,
         onShare: shareEpisode,
         onVisibilityChange: setPlayerViewAction,
-        onSelectEpisode: (ep) => loadEpisodeByIndex(episodesData.indexOf(ep))
+        onSelectEpisode: (ep) => loadEpisodeByIndex(episodesData.indexOf(ep)),
+        onSelectMember: openMember
     });
 
     setupPlayerBar({
@@ -424,6 +442,14 @@ function showLoginRoute() {
     closeProfileMenu(false);
 }
 
+function showProfileRoute(kind, id) {
+    if (blockRouteWhileQuizIsActive()) return;
+    hideEpisodeView();
+    hideQuizView();
+    setActiveTab("home");
+    if (!showProfile(kind, id)) navigate("#/");
+}
+
 function initApp() {
     // Login is public; every other route is protected by the central route guard.
     addRoute("/login", showLoginRoute, { public: true });
@@ -461,6 +487,17 @@ function initApp() {
         setActiveTab("home");
         showCatalog("members");
     });
+
+    addRoute("/figures", () => {
+        if (blockRouteWhileQuizIsActive()) return;
+        hideEpisodeView();
+        hideQuizView();
+        setActiveTab("home");
+        showCatalog("figures");
+    });
+
+    addRoute("/member/:id", (params) => showProfileRoute("member", params.id));
+    addRoute("/figure/:id", (params) => showProfileRoute("figure", params.id));
 
     addRoute("/library", () => {
         if (blockRouteWhileQuizIsActive()) return;

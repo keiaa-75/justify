@@ -23,3 +23,16 @@ export function fillAvatar(container, user, size) {
     });
     container.appendChild(img);
 }
+
+// initials on a plain tile, for people who have no photo (the historical figures)
+export function createMonogram(name) {
+    const words = name.trim().split(/\s+/);
+    const initials = words.length > 1 ? words[0][0] + words[words.length - 1][0] : words[0][0];
+
+    const tile = document.createElement("div");
+    tile.className = "monogram";
+    tile.textContent = initials.toUpperCase();
+    tile.setAttribute("role", "img");
+    tile.setAttribute("aria-label", name);
+    return tile;
+}

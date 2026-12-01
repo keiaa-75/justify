@@ -1,5 +1,6 @@
 import { episodesData } from "../../data/episodes.js";
 import { membersData } from "../../data/members.js";
+import { figuresData } from "../../data/figures.js";
 import { createEpisodeCard } from "../../components/episode-card/episode-card.js";
 import { createMemberCard } from "../../components/member-card/member-card.js";
 
@@ -22,6 +23,12 @@ export function showCatalog(category) {
         count.textContent = `${membersData.length} members`;
         cards = membersData.map((member) =>
             createMemberCard(member, handlers.onSelectMember)
+        );
+    } else if (category === "figures") {
+        heading.textContent = "Historical figures";
+        count.textContent = `${figuresData.length} figures`;
+        cards = figuresData.map((figure) =>
+            createMemberCard(figure, handlers.onSelectFigure)
         );
     } else {
         heading.textContent = "Trending episodes";

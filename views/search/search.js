@@ -3,11 +3,13 @@
 // cover art on the left, title and subtitle in the middle, three-dot menu on the right.
 import { episodesData } from "../../data/episodes.js";
 import { membersData } from "../../data/members.js";
+import { figuresData } from "../../data/figures.js";
 
 let handlers = null;
 
 //   onSelectEpisode(episode)
 //   onSelectMember(member)
+//   onSelectFigure(figure)
 export function setupSearchView(settings) {
     handlers = settings;
 }
@@ -36,9 +38,14 @@ export function showSearchResults(query) {
         (m) => m.name.toLowerCase().includes(q) || m.role.toLowerCase().includes(q)
     );
 
+    const figures = figuresData.filter(
+        (f) => f.name.toLowerCase().includes(q) || f.role.toLowerCase().includes(q)
+    );
+
     const results = [
         ...episodes.map((ep) => ({ ...ep, __type: "episode" })),
         ...members.map((m) => ({ ...m, __type: "member" })),
+        ...figures.map((f) => ({ ...f, __type: "figure" })),
     ];
 
     if (results.length === 0) {
@@ -57,7 +64,7 @@ export function showSearchResults(query) {
             // cover art
             const cover = document.createElement("img");
             cover.className = "search-cover";
-            cover.src = item.__type === "episode" ? item.cover : item.avatar;
+            cover.src = item.__type === "episode" ? item.cover : (item.avatar || "assets/favicon.svg");
             cover.alt = "";
             cover.loading = "lazy";
             cover.onerror = () => {
@@ -99,6 +106,8 @@ export function showSearchResults(query) {
             row.addEventListener("click", () => {
                 if (item.__type === "episode") {
                     handlers.onSelectEpisode(item);
+                } else if (item.__type === "figure") {
+                    handlers.onSelectFigure(item);
                 } else {
                     handlers.onSelectMember(item);
                 }
