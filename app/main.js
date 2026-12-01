@@ -20,7 +20,7 @@ import { setActiveTab, setupTabbar } from "../components/tabbar/tabbar.js";
 import { showToast } from "../components/toast/toast.js";
 import { setupHomeView, showResults, showLibrary, animateResults } from "../views/home/home.js";
 import { setupSearchView, showSearchResults } from "../views/search/search.js";
-import { setupQuizView, showQuizView, hideQuizView } from "../views/quiz/quiz.js";
+import { setupQuizView, showQuizView, hideQuizView, isQuizNavigationLocked } from "../views/quiz/quiz.js";
 import {
     getVideoContainer,
     hideEpisodeView,
@@ -208,6 +208,13 @@ function selectTab(view) {
 
 // ---------- startup ----------
 
+// Keep the quiz route active until the results screen has been reached.
+function blockRouteWhileQuizIsActive() {
+    if (!isQuizNavigationLocked()) return false;
+    if (location.hash !== "#/quiz") navigate("#/quiz");
+    return true;
+}
+
 // runs once, after every html file has been included
 function setupComponents() {
     setupTopbar({ onHome: goHome, onQuiz: () => navigate("#/quiz") });
@@ -286,6 +293,7 @@ function restorePendingHash() {
 
 function initApp() {
     addRoute("/", () => {
+        if (blockRouteWhileQuizIsActive()) return;
         hideEpisodeView();
         hideQuizView();
         setActiveTab("home");
@@ -293,6 +301,7 @@ function initApp() {
     });
 
     addRoute("/search", () => {
+        if (blockRouteWhileQuizIsActive()) return;
         hideEpisodeView();
         hideQuizView();
         setActiveTab("search");
@@ -302,6 +311,7 @@ function initApp() {
     });
 
     addRoute("/library", () => {
+        if (blockRouteWhileQuizIsActive()) return;
         hideEpisodeView();
         hideQuizView();
         setActiveTab("library");
@@ -314,6 +324,7 @@ function initApp() {
     });
 
     addRoute("/episode/:id", (params) => {
+        if (blockRouteWhileQuizIsActive()) return;
         hideQuizView();
         const idx = episodeIndexFromId(params.id);
         if (idx === -1) {

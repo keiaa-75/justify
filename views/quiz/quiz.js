@@ -1,13 +1,13 @@
 // the quiz view: live quiz with timer, scoring, confetti, and leaderboard.
 // full-page view that pauses the podcast while open.
-//   onClose()  called when the user closes the quiz
+//   onClose()  called when the completed quiz returns to Justify
 import { questions } from "../../data/quiz-questions.js";
 import {
     auth,
     saveQuizScore,
     fetchLeaderboard
 } from "../../services/firebase.js";
-import { getState, setState } from "../../app/store.js";
+import { getState } from "../../app/store.js";
 import { togglePlayer, playerIsPlaying } from "../../services/player.js";
 
 const SECONDS_PER_QUESTION = 20;
@@ -16,12 +16,13 @@ const SECONDS_PER_QUESTION = 20;
 
 let lobbyEl, stageEl, resultsEl;
 let startBtn, nextBtn;
-let toggleTimerEl, toggleShuffleEl;
+let toggleShuffleEl;
 let statusPillEl, scoreLiveEl, timerPillEl, timerTextEl, timerFillEl;
 let stepLabelEl, questionTextEl, choiceButtons, feedbackTextEl;
 let resultsScoreEl, resultsMsgEl, leaderboardListEl, leaderboardCountEl;
 
-let quizStarted = false;
+let quizOpen = false;
+let quizCompleted = false;
 
 // --- state ---
 let deck = [];
@@ -215,21 +216,7 @@ function stopTimer() {
 }
 
 function renderTimerDisplay() {
-    const timerOn = !toggleTimerEl || toggleTimerEl.checked;
-    const isLow = timerOn && !answered && timeLeft <= 6 && timeLeft > 0;
-
-    if (!timerOn) {
-        timerPillEl.classList.add("is-off");
-        timerPillEl.classList.remove("is-urgent");
-        timerTextEl.textContent = "OFF";
-        if (timerFillEl) {
-            timerFillEl.style.width = "100%";
-            timerFillEl.classList.remove("is-urgent");
-        }
-        return;
-    }
-
-    timerPillEl.classList.remove("is-off");
+    const isLow = !answered && timeLeft <= 6 && timeLeft > 0;
     timerTextEl.textContent = formatSeconds(timeLeft);
     timerPillEl.classList.toggle("is-urgent", isLow);
 
@@ -243,10 +230,7 @@ function renderTimerDisplay() {
 function startTimer() {
     stopTimer();
     timeLeft = SECONDS_PER_QUESTION;
-    const timerOn = !toggleTimerEl || toggleTimerEl.checked;
     renderTimerDisplay();
-
-    if (!timerOn) return;
 
     timerInterval = setInterval(() => {
         if (answered) {
@@ -285,7 +269,11 @@ function buildQuestionDeck() {
 }
 
 function updateHud() {
-    statusPillEl.textContent = `✓ ${rightCount}  ✕ ${wrongCount}`;
+    statusPillEl.innerHTML =
+        `<span class="qz-count-correct">✓ ${rightCount}</span>` +
+        `<span class="qz-count-divider" aria-hidden="true">|</span>` +
+        `<span class="qz-count-wrong">✕ ${wrongCount}</span>`;
+    statusPillEl.setAttribute("aria-label", `${rightCount} correct, ${wrongCount} incorrect`);
     scoreLiveEl.textContent = `${points} pts`;
 }
 
@@ -352,8 +340,7 @@ function handleAnswer(selectedIdx) {
 
     if (isCorrect) {
         rightCount += 1;
-        const timerOn = !toggleTimerEl || toggleTimerEl.checked;
-        const speedBonus = timerOn ? Math.max(0, timeLeft * 5) : 0;
+        const speedBonus = Math.max(0, timeLeft * 5);
         points += 100 + speedBonus;
         playCue("correct");
         launchRightAnswerConfetti(pickedBtn);
@@ -441,11 +428,17 @@ async function refreshLeaderboard() {
 
 async function finishQuiz() {
     stopTimer();
+    quizCompleted = true;
     stageEl.classList.add("hidden");
     resultsEl.classList.remove("hidden");
 
     resultsScoreEl.textContent = `${rightCount} / ${deck.length}`;
-    resultsMsgEl.textContent = `Right: ${rightCount} • Wrong: ${wrongCount} • Total: ${points} pts`;
+    resultsMsgEl.innerHTML =
+        `<span class="qz-count-correct">Right: ${rightCount}</span>` +
+        `<span class="qz-count-divider" aria-hidden="true"> | </span>` +
+        `<span class="qz-count-wrong">Wrong: ${wrongCount}</span>` +
+        `<span class="qz-results-total"> · Total: ${points} pts</span>`;
+    resultsMsgEl.setAttribute("aria-label", `Right: ${rightCount}. Wrong: ${wrongCount}. Total: ${points} points.`);
 
     if (leaderboardListEl) {
         leaderboardListEl.innerHTML = `<li class="qz-leaderboard-empty">Saving score to leaderboard...</li>`;
@@ -471,6 +464,12 @@ async function finishQuiz() {
 
 // --- Cleanup ---
 
+function handleQuizBeforeUnload(event) {
+    if (!isQuizNavigationLocked()) return;
+    event.preventDefault();
+    event.returnValue = "";
+}
+
 function cleanup() {
     stopTimer();
     if (confettiRaf) {
@@ -487,7 +486,7 @@ function cleanup() {
 
 // --- setup / show / hide ---
 
-//   onClose()  called when the user closes the quiz
+//   onClose()  called when the completed quiz returns to Justify
 export function setupQuizView({ onClose }) {
     // cache DOM refs
     lobbyEl = document.getElementById("qz-lobby");
@@ -497,7 +496,6 @@ export function setupQuizView({ onClose }) {
     startBtn = document.getElementById("qz-start-btn");
     nextBtn = document.getElementById("qz-next-btn");
 
-    toggleTimerEl = document.getElementById("qz-toggle-timer");
     toggleShuffleEl = document.getElementById("qz-toggle-shuffle");
 
     statusPillEl = document.getElementById("qz-status-pill");
@@ -516,11 +514,8 @@ export function setupQuizView({ onClose }) {
     leaderboardListEl = document.getElementById("qz-leaderboard-list");
     leaderboardCountEl = document.getElementById("qz-leaderboard-count");
 
-    // close button
-    document.getElementById("quiz-close")?.addEventListener("click", () => {
-        cleanup();
-        onClose();
-    });
+    // Ask for confirmation if the browser tries to unload an unfinished quiz.
+    window.addEventListener("beforeunload", handleQuizBeforeUnload);
 
     // back to home from results
     document.getElementById("quiz-back-to-home")?.addEventListener("click", () => {
@@ -530,14 +525,6 @@ export function setupQuizView({ onClose }) {
 
     startBtn?.addEventListener("click", startQuiz);
     nextBtn?.addEventListener("click", goNext);
-
-    toggleTimerEl?.addEventListener("change", () => {
-        if (!stageEl.classList.contains("hidden") && !answered) {
-            startTimer();
-        } else {
-            renderTimerDisplay();
-        }
-    });
 
     choiceButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -549,6 +536,17 @@ export function setupQuizView({ onClose }) {
 
 export function showQuizView() {
     const view = document.getElementById("quiz-view");
+
+    // A blocked route transition can send the router back to this route.
+    // Keep the current question and timer intact instead of resetting the view.
+    if (quizOpen) {
+        view.classList.remove("is-away");
+        document.body.classList.add("quiz-open");
+        return;
+    }
+
+    quizOpen = true;
+    quizCompleted = false;
     view.classList.remove("is-away");
     document.body.classList.add("quiz-open");
 
@@ -563,9 +561,9 @@ export function showQuizView() {
     resultsEl.classList.add("hidden");
 
     statusPillEl.textContent = `${questions.length} Questions`;
+    statusPillEl.removeAttribute("aria-label");
+    timeLeft = SECONDS_PER_QUESTION;
     renderTimerDisplay();
-
-    quizStarted = true;
 }
 
 export function hideQuizView() {
@@ -573,5 +571,11 @@ export function hideQuizView() {
     view.classList.add("is-away");
     document.body.classList.remove("quiz-open");
     cleanup();
-    quizStarted = false;
+    quizOpen = false;
+    quizCompleted = false;
+}
+
+// Navigation is blocked from the moment the quiz opens until results are shown.
+export function isQuizNavigationLocked() {
+    return quizOpen && !quizCompleted;
 }

@@ -76,15 +76,16 @@ Test on a wide screen and on a phone-sized screen (720px wide or less).
 ## Quiz
 
 - [ ] **Take Quiz** opens the quiz. Leaving Home stops the podcast.
-- [ ] The timer is on and shuffle is off by default. Both can be changed before starting.
-- [ ] There are 10 questions, with 20 seconds each when the timer is on.
+- [ ] The timer is always on at 20 seconds per question; shuffle is off by default and can be changed before starting.
+- [ ] There are 10 questions, each with a 20-second countdown.
 - [ ] In the last 6 seconds the timer flashes and ticks.
-- [ ] A correct answer gives 100 points, plus 5 per second left if the timer is on.
+- [ ] A correct answer gives 100 points, plus 5 per second remaining.
+- [ ] The **Next** button stays visible and clickable after an answer or timeout.
 - [ ] Correct answers play a sound and show confetti.
 - [ ] Wrong answers and timeouts reveal the correct answer and an explanation.
 - [ ] The results show the score, points and top 10 leaderboard, with your row highlighted if listed.
 - [ ] Only your first submitted score is saved.
-- [ ] The close button and **Back to Justify** return Home.
+- [ ] The quiz cannot be exited before completion; **Back to Justify** is available on the results screen.
 
 ## Known issues
 
