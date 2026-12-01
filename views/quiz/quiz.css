@@ -750,7 +750,8 @@ body.quiz-open .search-container {
     .qz-stage {
         height: auto;
         max-height: none;
-        overflow-y: auto;
+        overflow: visible;
+        padding-bottom: 20px;
     }
 
     .qz-lobby {
