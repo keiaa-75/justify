@@ -49,6 +49,9 @@ body.quiz-open .search-container {
 .qz-topbar {
     width: 100%;
     padding: 12px 24px 6px;
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-left: calc(24px + env(safe-area-inset-left, 0px));
+    padding-right: calc(24px + env(safe-area-inset-right, 0px));
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -138,7 +141,6 @@ body.quiz-open .search-container {
     padding: 8px 24px 16px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
     overflow: hidden;
     box-sizing: border-box;
 }
@@ -329,6 +331,8 @@ body.quiz-open .search-container {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    overflow-y: auto;
+    padding-bottom: 60px;
 }
 
 .qz-timer-track {
@@ -736,6 +740,7 @@ body.quiz-open .search-container {
         height: auto;
         min-height: 100dvh;
         overflow-y: auto;
+        padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     }
 
     .qz-main {
@@ -745,6 +750,7 @@ body.quiz-open .search-container {
     .qz-stage {
         height: auto;
         max-height: none;
+        overflow-y: auto;
     }
 
     .qz-lobby {
